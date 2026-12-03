@@ -1,0 +1,309 @@
+version: "v0.4"
+
+project:
+  name: "arxiv-2611-39915"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/arxiv_2611_39915.tex resolving Conjecture 6.6 and companion
+    enumerative and binary scalar curvature problems of Shahn Majid on quantum
+    Levi-Civita connections (QLCs) for the canonical Euclidean metric on
+    connected finite simple graphs over F_2 (arXiv:2611.39915v1, 2026). From the
+    bimodule connection axioms, proves |QLC(G)| = q_br(G) * 2^{d^*(G) + s(G)}
+    and |QLC_*(G)| = q_br(G) * 2^{d^*(G)} via the anti-Gallai triangle graph
+    D_*(G) and its derived double cover D(G); establishes the sharp universal
+    small-component bound 18 r_{<= M}(G) <= m(m + M) (attained on K_3 and
+    K_{3, 3, 3} \ 3 K_3) and a G(m, 1/2) large-deviation bound decaying as
+    2^{-(21/10) r}; proves the supercritical connected Eulerian partition
+    function theorem e_n ~ 2^{C(n-1, 2)} / n! and Z_n(u, v) ~ u e_n for all
+    u, v > 0 with max(u, u v) <= 17/4, yielding Q_{*, n} ~ 2 e_n (Conjecture
+    6.6), Q_n ~ 2 e_n, S_n = Q_{*, n} / Q_n -> 1, E[s(G)] -> 0, and the
+    automorphism-quotiented asymptotics Q_{*, n}^{Aut} ~ 2 e_n, Q_n^{Aut} ~
+    2 e_n, and S_n^{Aut} -> 1; establishes the isolated-triangle excess lower
+    bounds (1, 3, 2, 1) * C(n, 3) * 2^{-n}; and proves the exact lift-averaged
+    binary scalar curvature formula |V_act(G, alpha)| / (2 |V|) together with
+    the fixed-order and cumulative beta = 0 mean and standard deviation limits
+    1/4.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.CO", "math.QA"]
+  msc2020: ["05C80", "05C30", "05C45", "16W25", "58B34", "81R60"]
+
+sources:
+  - title: "Asymptotic Enumeration, Partition Functions, and Binary Scalar Curvature of Quantum Levi-Civita Connections on Graphs over F_2"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/arxiv_2611_39915.tex"
+    relationship: "other"
+    note: "Complete affirmative resolution of Conjecture 6.6 of arXiv:2611.39915v1 together with first-principles QLC classification over F_2, sharp anti-Gallai small-component and G(m, 1/2) large-deviation bounds, the max(u, u v) <= 17/4 connected Eulerian partition-function phase theorem, total and Aut(G)-quotiented QLC asymptotics, isolated-triangle excess lower bounds, and exact lift-averaged binary scalar curvature formulas and 1/4 ensemble limits, formalized in Lean 4 with companion AMS LaTeX paper (paper/arxiv_2611_39915.tex, paper/arxiv_2611_39915.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Quantum Riemannian geometries on graphs over F_2"
+    authors:
+      - "Shahn Majid"
+    id: "https://arxiv.org/abs/2611.39915"
+    type: "paper"
+    location: "arXiv:2611.39915v1 (November 29, 2026)"
+    relationship: "background"
+    note: "Classifies QLCs and star-preserving QLCs for the canonical Euclidean metric on connected finite simple graphs over F_2 (Section 3), formulates Conjecture 6.6 (Q_{*, n} ~ 2 e_n) and the companion total QLC and split-component asymptotic problems (Section 6.1), defines Aut(G)-quotiented geometry counts (Section 7.4), and studies the uniform beta = 0 lift-averaged binary scalar curvature ensemble (Section 8.2)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Quantum Riemannian Geometry"
+    authors:
+      - "Edwin J. Beggs"
+      - "Shahn Majid"
+    id: "https://doi.org/10.1007/978-3-030-30294-8"
+    type: "book"
+    location: "Grundlehren der mathematischen Wissenschaften, vol. 355, Springer, Cham, 2020"
+    relationship: "background"
+    note: "General bimodule formalism for noncommutative differential calculi, torsion-free metric-compatible bimodule connections, and discrete quantum Riemannian geometry."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Gallai graphs and anti-Gallai graphs"
+    authors:
+      - "Van Bang Le"
+    id: "https://doi.org/10.1016/0012-365X(95)00109-A"
+    type: "paper"
+    location: "Discrete Math. 159 (1996), no. 1-3, 179-189"
+    relationship: "background"
+    note: "Introduces and studies the anti-Gallai (triangle) graph whose connected components on triangle edges govern star-preserving QLC moduli over F_2."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proofs of all 28 exported statements (16 main theorems and 12
+    supporting graph-relation and QLC isomorphism-functoriality lemmas) in namespace Arxiv261139915: the derived
+    double-cover identity d(G) = d^*(G) + s(G) with s(G) <= d^*(G)
+    (dTot_eq_dStar_add_splitCount), the exact QLC and star-preserving QLC
+    cardinality formulas on connected graphs of order at least 2
+    (qlc_card_classification), and pushforward preservation of the six QLC
+    axioms under graph isomorphisms (qlcMapIso_sigma_lmul, qlcMapIso_sigma_rmul,
+    qlcMapIso_leibniz_left, qlcMapIso_leibniz_right, qlcMapIso_torsion_free,
+    qlcMapIso_metric_compat); the sharp universal anti-Gallai small-component
+    bound 18 r_{<= M}(G) <= m(m + M), its equality cases on K_3 and
+    K_{3, 3, 3} \ 3 K_3, and the induced quadratic and vertex-deletion bounds on
+    d^*(G) (antiGallai_small_comp_le, antiGallai_small_comp_sharp,
+    dStar_quadratic_le, dStar_le_induce_compl_singleton_add); the elementary
+    G(m, 1/2) large-deviation inequality for r_{<= M}(G)
+    (gnp_smallComp_large_dev); the supercritical connected Eulerian partition
+    function theorem e_n ~ 2^{C(n-1, 2)} / n! and Z_n(u, v) ~ u e_n for
+    max(u, u v) <= 17/4 (eulerian_partition_fn_asymptotic), the affirmative
+    resolution of Conjecture 6.6 Q_{*, n} ~ 2 e_n (star_qlc_asymptotic), the
+    companion asymptotics Q_n ~ 2 e_n, S_n -> 1, E[s(G)] -> 0, and
+    Q_{*, n}^{Aut} ~ 2 e_n, Q_n^{Aut} ~ 2 e_n, S_n^{Aut} -> 1
+    (total_qlc_asymptotic, star_qlc_fraction_tendsto_one,
+    mean_split_tendsto_zero, aut_quotient_qlc_asymptotics), and the
+    isolated-triangle excess lower bounds (isolated_tri_excess_lower_bounds);
+    and the exact lift-averaged binary scalar curvature identity and fixed-order
+    and cumulative beta = 0 ensemble limits 1/4 (meanBinaryScalar_eq,
+    binary_scalar_curvature_limits).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+      scope: >-
+        Extremal anti-Gallai small-component and G(m, 1/2) large-deviation
+        proofs, pseudo-defect collapse and zero-codegree matching weighted
+        Burnside analysis, isolated-triangle and binary scalar curvature proofs,
+        Lean 4 formalization in Arxiv261139915.lean, and companion exposition
+        paper/arxiv_2611_39915.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified fidelity of the F_2 graph differential calculus, QLC and
+    star-preserving QLC axioms, isomorphism-class counts Q_{*, n}, Q_n, S_n,
+    and Z_n(u, v), Conjecture 6.6, Aut(G)-orbit counts, and binary scalar
+    curvature moments against arXiv:2611.39915v1, checked zero-sorry and
+    standard-axiom-only compilation under mathlibStandardSet linters, verified
+    Challenge.lean against Solution.lean with comparator, and checked alignment
+    with paper/arxiv_2611_39915.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Arxiv261139915.lean"
+    description: >-
+      Self-contained definitions and proofs for F_2 graph QLC classification,
+      sharp anti-Gallai small-component and G(m, 1/2) large-deviation bounds,
+      the max(u, u v) <= 17/4 Eulerian partition-function theorem, Conjecture
+      6.6 (Q_{*, n} ~ 2 e_n), total and Aut(G)-quotiented QLC asymptotics,
+      isolated-triangle excess lower bounds, and binary scalar curvature limits.
+  - path: "Challenge.lean"
+    description: >-
+      Statement-only challenge module containing public definitions and all 28
+      exported theorem and supporting lemma signatures for comparator
+      verification.
+  - path: "Solution.lean"
+    description: >-
+      Solution module importing Arxiv261139915 for kernel-level verification
+      against Challenge.lean via comparator.
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Section 1.1 and Section 2.1 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.antiGallaiAdj_symm"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Symmetry of the anti-Gallai adjacency relation on triangle edges of a simple graph G."
+    - source: "Section 1.1 and Section 2.1 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.antiGallaiAdj_loopless"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Irreflexivity of the anti-Gallai adjacency relation on triangle edges of a simple graph G."
+    - source: "Section 1.1 and Section 2.1 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.derivedCoverAdj_symm"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Symmetry of the derived double-cover adjacency relation on triangle arrows of a simple graph G."
+    - source: "Section 1.1 and Section 2.1 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.derivedCoverAdj_loopless"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Irreflexivity of the derived double-cover adjacency relation on triangle arrows of a simple graph G."
+    - source: "Theorem 1.1 and Section 2.1 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.dTot_eq_dStar_add_splitCount"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Derived double-cover component decomposition d(G) = d^*(G) + s(G) and s(G) <= d^*(G) for every finite simple graph G."
+    - source: "Theorem 1.1 and Section 2.2 (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Theorems 3.2, 3.5, and 3.8"
+      lean: "Arxiv261139915.qlc_card_classification"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Exact cardinalities |QLC(G)| = q_br(G) * 2^{d(G)} = q_br(G) * 2^{d^*(G) + s(G)} and |QLC_*(G)| = q_br(G) * 2^{d^*(G)} for every connected finite simple graph G of order at least 2."
+    - source: "Section 2.3 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.qlcMapIso_sigma_lmul"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Preservation of left F_2(V)-module linearity of the braiding sigma under pushforward along a graph isomorphism."
+    - source: "Section 2.3 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.qlcMapIso_sigma_rmul"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Preservation of right F_2(V)-module linearity of the braiding sigma under pushforward along a graph isomorphism."
+    - source: "Section 2.3 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.qlcMapIso_leibniz_left"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Preservation of the left Leibniz rule for nabla under pushforward along a graph isomorphism."
+    - source: "Section 2.3 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.qlcMapIso_leibniz_right"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Preservation of the right bimodule Leibniz rule for (nabla, sigma) under pushforward along a graph isomorphism."
+    - source: "Section 2.3 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.qlcMapIso_torsion_free"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Preservation of torsion-freeness modulo the minimal wedge kernel under pushforward along a graph isomorphism."
+    - source: "Section 2.3 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.qlcMapIso_metric_compat"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Preservation of metric compatibility nabla_2(g) = 0 in the three-tensor space under pushforward along a graph isomorphism."
+    - source: "Theorem 1.2(1) (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.antiGallai_small_comp_le"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Universal small-component bound 18 * r_{<= M}(G) <= |V| * (|V| + M) for every finite simple graph G and every M >= 0."
+    - source: "Theorem 1.2(2) and Section 3.1 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.tripartiteSixAdj_symm"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Symmetry of the adjacency relation defining the 9-vertex extremal graph H_9 = K_{3, 3, 3} \\ 3 K_3."
+    - source: "Theorem 1.2(2) and Section 3.1 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.tripartiteSixAdj_loopless"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Irreflexivity of the adjacency relation defining the 9-vertex extremal graph H_9 = K_{3, 3, 3} \\ 3 K_3."
+    - source: "Theorem 1.2(2) (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.antiGallai_small_comp_sharp"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Sharpness of 18 * r_{<= M}(G) <= m(m + M) on K_3 at (m, M) = (3, 3) with r_{<= 3} = 1 and on connected Eulerian K_{3, 3, 3} \\ 3 K_3 at (m, M) = (9, 3) with r_{<= 3} = 6."
+    - source: "Theorem 1.2(3) (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.dStar_quadratic_le"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Universal quadratic bound d^*(G) <= (1/18 + 1/(2(M + 1))) * |V|^2 + (M/18) * |V| for every finite simple graph G and every M >= 0."
+    - source: "Theorem 1.2(4) (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.dStar_le_induce_compl_singleton_add"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Single-vertex deletion inequality d^*(G) <= d^*(G - v_0) + floor((|V| - 1) / 2) for every vertex v_0 of a finite simple graph G."
+    - source: "Theorem 1.3 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.gnp_smallComp_large_dev"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Elementary G(m, 1/2) large-deviation bound |{G on Fin m : r_{<= M}(G) = r}| <= (m + 1)^{4 M m} * 2^{C(m, 2) - (21/10) r + 12 M m} for all M >= 3, m >= 3, and r >= 1."
+    - source: "Theorem 1.4 (paper/arxiv_2611_39915.tex)"
+      lean: "Arxiv261139915.eulerian_partition_fn_asymptotic"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Asymptotic count e_n ~ 2^{C(n-1, 2)} / n! and supercritical partition-function convergence Z_n(u, v) / (u e_n) -> 1 as n -> infinity for all u, v > 0 with max(u, u v) <= 17/4."
+    - source: "Theorem 1.5 (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Conjecture 6.6"
+      lean: "Arxiv261139915.star_qlc_asymptotic"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Affirmative resolution of Conjecture 6.6: Q_{*, n} / (2 e_n) -> 1 as n -> infinity."
+    - source: "Theorem 1.6(1) (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Section 6.1"
+      lean: "Arxiv261139915.total_qlc_asymptotic"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Total QLC asymptotic Q_n / (2 e_n) -> 1 as n -> infinity across connected graph isomorphism classes of order n."
+    - source: "Theorem 1.6(2) (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Section 6.1"
+      lean: "Arxiv261139915.star_qlc_fraction_tendsto_one"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Convergence S_n = Q_{*, n} / Q_n -> 1 as n -> infinity for the fraction of QLCs that are star-preserving."
+    - source: "Theorem 1.6(3) (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Section 6.1"
+      lean: "Arxiv261139915.mean_split_tendsto_zero"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Convergence E[s(G)] -> 0 as n -> infinity for the mean number of split anti-Gallai components on connected Eulerian isomorphism classes."
+    - source: "Theorem 1.6(4) (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Section 7.4"
+      lean: "Arxiv261139915.aut_quotient_qlc_asymptotics"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Automorphism-quotiented asymptotics Q_{*, n}^{Aut} / (2 e_n) -> 1, Q_n^{Aut} / (2 e_n) -> 1, and S_n^{Aut} -> 1 as n -> infinity."
+    - source: "Theorem 1.7 (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Section 6.1"
+      lean: "Arxiv261139915.isolated_tri_excess_lower_bounds"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Asymptotic lower bounds Q_{*, n} / (2 e_n) - 1 >= (1 - eps) tau_n, Q_n / (2 e_n) - 1 >= (3 - eps) tau_n, 1 - S_n >= (2 - eps) tau_n, and E[s(G)] >= (1 - eps) tau_n with tau_n = C(n, 3) * 2^{-n}."
+    - source: "Theorem 1.8(1) (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Section 8.2"
+      lean: "Arxiv261139915.meanBinaryScalar_eq"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Exact lift-averaged binary scalar curvature identity meanBinaryScalar G alpha = |V_act(G, alpha)| / (2 |V|) for every nonempty finite simple graph G."
+    - source: "Theorem 1.8(2) (paper/arxiv_2611_39915.tex); arXiv:2611.39915v1 Section 8.2"
+      lean: "Arxiv261139915.binary_scalar_curvature_limits"
+      module: "Arxiv261139915"
+      status: "proved"
+      note: "Convergence of both the fixed-order-n and cumulative (4 <= k <= n) uniform beta = 0 star-preserving Eulerian mean and standard deviation of the lift-averaged binary scalar curvature to 1/4."

@@ -1,0 +1,40 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv261139915.antiGallaiAdj_symm",
+    "Arxiv261139915.antiGallaiAdj_loopless",
+    "Arxiv261139915.derivedCoverAdj_symm",
+    "Arxiv261139915.derivedCoverAdj_loopless",
+    "Arxiv261139915.dTot_eq_dStar_add_splitCount",
+    "Arxiv261139915.qlc_card_classification",
+    "Arxiv261139915.qlcMapIso_sigma_lmul",
+    "Arxiv261139915.qlcMapIso_sigma_rmul",
+    "Arxiv261139915.qlcMapIso_leibniz_left",
+    "Arxiv261139915.qlcMapIso_leibniz_right",
+    "Arxiv261139915.qlcMapIso_torsion_free",
+    "Arxiv261139915.qlcMapIso_metric_compat",
+    "Arxiv261139915.antiGallai_small_comp_le",
+    "Arxiv261139915.tripartiteSixAdj_symm",
+    "Arxiv261139915.tripartiteSixAdj_loopless",
+    "Arxiv261139915.antiGallai_small_comp_sharp",
+    "Arxiv261139915.dStar_quadratic_le",
+    "Arxiv261139915.dStar_le_induce_compl_singleton_add",
+    "Arxiv261139915.gnp_smallComp_large_dev",
+    "Arxiv261139915.eulerian_partition_fn_asymptotic",
+    "Arxiv261139915.star_qlc_asymptotic",
+    "Arxiv261139915.total_qlc_asymptotic",
+    "Arxiv261139915.star_qlc_fraction_tendsto_one",
+    "Arxiv261139915.mean_split_tendsto_zero",
+    "Arxiv261139915.aut_quotient_qlc_asymptotics",
+    "Arxiv261139915.isolated_tri_excess_lower_bounds",
+    "Arxiv261139915.meanBinaryScalar_eq",
+    "Arxiv261139915.binary_scalar_curvature_limits"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

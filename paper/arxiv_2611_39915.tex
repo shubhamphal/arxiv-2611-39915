@@ -1,0 +1,756 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{conjecture*}{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Quantum Levi-Civita Connections on Graphs over \texorpdfstring{$\mathbb{F}_2$}{F2}]{Asymptotic Enumeration, Partition Functions, and Binary Scalar Curvature of Quantum Levi-Civita Connections on Graphs over \texorpdfstring{$\mathbb{F}_2$}{F2}}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05C80; Secondary 05C30, 05C45, 16W25, 58B34, 81R60}
+\keywords{Quantum Riemannian geometry on graphs, quantum Levi-Civita connections, Eulerian graphs, anti-Gallai graphs, triangle graphs, partition functions, Burnside enumeration, binary scalar curvature}
+
+\begin{document}
+
+\begin{abstract}
+In the quantum Riemannian geometry of a connected finite simple graph $G = (V, E)$ of order $n = |V| \ge 2$ equipped with its canonical Euclidean metric over $\mathbb{F}_2$, the total number of quantum Levi-Civita connections (QLCs) and the number of star-preserving QLCs are governed by the Eulerian and co-Eulerian degree-parity predicates together with two structural invariants of the anti-Gallai (triangle) graph $D_*(G)$ and its oriented derived double cover $\pi : D(G) \to D_*(G)$: the component count $d^*(G) = |\pi_0(D_*(G))|$ and the number $s(G) \le d^*(G)$ of components of $D_*(G)$ that split into two components in $D(G)$, so that $|\pi_0(D(G))| = d^*(G) + s(G)$. Writing $e_n$ for the number of isomorphism classes of connected Eulerian graphs on $n$ vertices, $Q_{*, n}$ and $Q_n$ for the total numbers of star-preserving QLCs and of all QLCs summed over connected $n$-vertex isomorphism classes, and $Z_n(u, v) = \sum_{[G]} u^{d^*(G)} v^{s(G)}$ for the connected Eulerian partition function, we prove a supercritical phase theorem showing that $e_n \sim 2^{\binom{n - 1}{2}} / n!$ and $Z_n(u, v) \sim u\,e_n$ as $n \to \infty$ for all real $u, v > 0$ with $\max(u, u v) \le 17/4$. Evaluating at $(u, v) = (2, 1)$ and $(u, v) = (2, 2)$ and bounding the total co-Eulerian QLC contribution by $2 \cdot 2^{(492/1000) n^2 + 27 n} = o(e_n)$ resolves the asymptotic star-preserving QLC conjecture $Q_{*, n} \sim 2 e_n$ of Shahn Majid in the affirmative, proves the stronger total asymptotic $Q_n \sim 2 e_n$, yields $S_n = Q_{*, n} / Q_n \to 1$ and $\mathbb{E}[s(G)] \to 0$, and establishes the matching automorphism-quotiented asymptotics $Q_{*, n}^{\mathrm{Aut}} \sim 2 e_n$, $Q_n^{\mathrm{Aut}} \sim 2 e_n$, and $S_n^{\mathrm{Aut}} \to 1$. In the complementary direction, we establish asymptotic lower bounds $(1, 3, 2, 1)\binom{n}{3} 2^{-n}$ for the four finite-size excesses $Q_{*, n}/(2 e_n) - 1$, $Q_n/(2 e_n) - 1$, $1 - S_n$, and $\mathbb{E}[s(G)]$, driven by anti-Gallai-isolated triangles. The exponential moment control relies on a sharp universal extremal bound $18 r_{\le M}(G) \le m(m + M)$ for the number of components of $D_*(G)$ of size at most $M$ in any $m$-vertex graph, a quadratic large-deviation inequality for $r_{\le M}(G)$ in $G(m, 1/2)$, a pseudo-defect collapse bound, and a weighted Burnside analysis combining cycle-representative parity fibers with zero-codegree edge matchings. Finally, for the binary $\mathbb{F}_2$-scalar curvature averaged over vertices and star-compatible bimodule lifts, we prove the exact closed form $\overline{\mathrm{Scal}}(G, \alpha) = |V_{\mathrm{act}}(G, \alpha)| / (2 |V|)$ and show that in both the fixed-order-$n$ and cumulative ($4 \le k \le n$) uniform ensembles of star-preserving Eulerian geometries, the mean and the standard deviation of $\overline{\mathrm{Scal}}$ each converge to $1/4$ as $n \to \infty$. All definitions and theorems are formally verified in Lean 4 depending solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Quantum Riemannian geometry on finite graphs over \texorpdfstring{$\mathbb{F}_2$}{F2}}
+
+Noncommutative or quantum Riemannian geometry in the bimodule formalism of Beggs and Majid \cite{BM20} endows any finite simple graph $G = (V, E)$ with a canonical first- and second-order differential calculus over the commutative vertex algebra $k(V)$, allowing metric-compatible, torsion-free bimodule connections---quantum Levi-Civita connections (QLCs)---and their curvature to be defined intrinsically on discrete structures \cite{Maj13}. Over the binary field $k = \mathbb{F}_2$, where the geometry acquires a canonical Boolean and digital interpretation \cite{Maj23,MP20}, Shahn Majid \cite{Maj26} carried out a structural, enumerative, and numerical study of QLCs for the canonical Euclidean graph metric on arbitrary connected finite simple graphs.
+
+We recall the intrinsic algebraic framework of \cite{BM20,Maj13,Maj26} over $\mathbb{F}_2$. Let $G = (V, E)$ be a finite simple (undirected, loopless) graph with $|V| \ge 2$. Write $\mathrm{Arr}(G) = \{(x, y) \in V^2 : x \sim y\}$ for the set of directed edges (arrows) $x \to y$, and $\mathrm{Path}_2(G) = \{(x, y, z) \in V^3 : x \sim y \sim z\}$ and $\mathrm{Path}_3(G) = \{(x, y, z, w) \in V^4 : x \sim y \sim z \sim w\}$ for the sets of directed $2$-paths and $3$-paths. The $\mathbb{F}_2(V)$-bimodule $\Omega^1(G)$ of $1$-forms is the $\mathbb{F}_2$-vector space of functions $\mathrm{Arr}(G) \to \mathbb{F}_2$, with basis $\{\omega_{x \to y} : (x, y) \in \mathrm{Arr}(G)\}$ of point indicators and bimodule actions $(f \cdot \omega)(x, y) = f(x)\,\omega(x, y)$ and $(\omega \cdot f)(x, y) = \omega(x, y)\,f(y)$. The balanced tensor powers $\Omega^1(G) \otimes_{\mathbb{F}_2(V)} \Omega^1(G)$ and $\Omega^1(G)^{\otimes_{\mathbb{F}_2(V)} 3}$ identify canonically with the $\mathbb{F}_2$-vector spaces $T^2(G) = \mathbb{F}_2^{\mathrm{Path}_2(G)}$ (with basis $\omega_{x \to y \to z} = \omega_{x \to y} \otimes \omega_{y \to z}$) and $T^3(G) = \mathbb{F}_2^{\mathrm{Path}_3(G)}$, with natural outer bimodule actions and balanced tensor products $(\omega \otimes \eta)(x, y, z) = \omega(x, y)\,\eta(y, z)$, $(\eta \otimes \omega)(x, y, z, w) = \eta(x, y, z)\,\omega(z, w)$, and $(\omega \otimes \eta)(x, y, z, w) = \omega(x, y)\,\eta(y, z, w)$.
+
+The calculus is inner with fundamental $1$-form $\theta = \sum_{x \to y} \omega_{x \to y}$ (constant value $1$) and exterior derivative $(\mathrm{d}f)(x, y) = f(y) + f(x)$ (since $-1 = 1$ in $\mathbb{F}_2$). In the minimal second-order quotient $\Omega^2_{\min}(G)$, two $2$-tensors $\eta_1, \eta_2 \in T^2(G)$ represent the same $2$-form, written $\eta_1 \equiv_\wedge \eta_2$, if and only if for all $(x, y, z), (x', y', z') \in \mathrm{Path}_2(G)$ with $x = x'$ and $z = z'$ one has $\eta_1(x, y, z) + \eta_2(x, y, z) = \eta_1(x', y', z') + \eta_2(x', y', z')$, so the kernel of the wedge projection is spanned on each endpoint block $(x, z)$ (including $x = z$) by the uniform sum $\sum_{y \in N_G(x) \cap N_G(z)} \omega_{x \to y \to z}$. In characteristic $2$, the exterior differential of $\omega \in \Omega^1(G)$ is represented in $T^2(G)$ by $\mathrm{d}\omega = \theta \otimes \omega + \omega \otimes \theta$, that is, $(\mathrm{d}\omega)(x, y, z) = \omega(y, z) + \omega(x, y)$. The star involutions on $\Omega^1(G)$ and $T^2(G)$ are $\omega^*(x, y) = \omega(y, x)$ and $\eta^\dagger(x, y, z) = \eta(z, y, x)$, and the canonical \emph{Euclidean metric} is the central, quantum-symmetric, invertible element
+\begin{equation}\label{eq:eucl-metric}
+g = \sum_{(x, y) \in \mathrm{Arr}(G)} \omega_{x \to y} \otimes \omega_{y \to x} \in T^2(G),
+\end{equation}
+supported on backtracking $2$-paths $(x, y, x)$ with coefficient $1$.
+
+A \emph{quantum Levi-Civita connection} (QLC) on $(G, g)$ over $\mathbb{F}_2$ is a pair $(\nabla, \sigma)$ of $\mathbb{F}_2$-linear maps $\nabla : \Omega^1(G) \to T^2(G)$ and $\sigma : T^2(G) \to T^2(G)$ satisfying:
+\begin{enumerate}
+\item \emph{(Bimodule map)} $\sigma(f \cdot \eta) = f \cdot \sigma(\eta)$ and $\sigma(\eta \cdot f) = \sigma(\eta) \cdot f$ for all $f \in \mathbb{F}_2(V)$ and $\eta \in T^2(G)$;
+\item \emph{(Left and right Leibniz rules)} $\nabla(f \cdot \omega) = \mathrm{d}f \otimes \omega + f \cdot \nabla\omega$ and $\nabla(\omega \cdot f) = \nabla\omega \cdot f + \sigma(\omega \otimes \mathrm{d}f)$ for all $f \in \mathbb{F}_2(V)$ and $\omega \in \Omega^1(G)$;
+\item \emph{(Torsion-freeness)} $\nabla\omega \equiv_\wedge \mathrm{d}\omega$ for all $\omega \in \Omega^1(G)$;
+\item \emph{(Metric compatibility)} $\nabla_2(g) = 0$ in $T^3(G)$, where on generators $\nabla_2(\omega \otimes \eta) = \nabla\omega \otimes \eta + \sigma_{12}(\omega \otimes \nabla\eta)$ with $\sigma_{12}(\omega \otimes (\eta_1 \otimes \eta_2)) = \sigma(\omega \otimes \eta_1) \otimes \eta_2$.
+\end{enumerate}
+A QLC $(\nabla, \sigma)$ is \emph{star-preserving} (reality-compatible) if $(\dagger \circ \sigma)^2 = \mathrm{id}_{T^2(G)}$ and $\sigma \circ \dagger \circ \nabla = \nabla \circ *$ on $\Omega^1(G)$. By Majid's classification over $\mathbb{F}_2$ \cite[Theorems 3.2, 3.5, and 3.8 and Corollary 3.3]{Maj26}, the moduli of QLCs and star-preserving QLCs on a connected graph $G$ with $|V| \ge 2$ reduce to two degree-parity conditions and a canonical pair of derived triangle graphs:
+\begin{itemize}
+\item A graph $G$ is \emph{Eulerian} if $\deg_G(x)$ is even for every $x \in V$, and \emph{co-Eulerian} if the codegree $|N_G(x) \cap N_G(y)|$ is even for every pair of distinct vertices $x, y \in V$ (equivalently, the $\mathbb{F}_2$-adjacency matrix $A$ of $G$ has diagonal square $A^2$; on a connected graph $G$, this forces all vertex degrees to share a common parity, recovering both the odd-degree co-Eulerian graphs and the even-degree bi-Eulerian graphs; see \cite[Theorem 3.2 and Proposition 3.10]{Maj26}). Define the braiding multiplicity
+\begin{equation}\label{eq:qbr}
+q_{\mathrm{br}}(G) = \mathbf{1}[G \text{ is Eulerian}] + \mathbf{1}[G \text{ is co-Eulerian}] \in \{0, 1, 2\},
+\end{equation}
+so that $q_{\mathrm{br}}(G) = 2$ when $G$ is simultaneously Eulerian and co-Eulerian, $q_{\mathrm{br}}(G) = 1$ when $G$ satisfies exactly one of the two conditions, and $q_{\mathrm{br}}(G) = 0$ otherwise.
+\item Let $E_\triangle(G)$ be the set of undirected edges $e = \{x, y\} \in E(G)$ contained in at least one triangle of $G$, and let $A_\triangle(G)$ be the set of directed arrows $(x, y) \in \mathrm{Arr}(G)$ contained in at least one triangle of $G$. The \emph{anti-Gallai graph} (or \emph{triangle graph}, in the sense of Le \cite{Le96}; denoted $D_*(G)$ in \cite[Proposition 3.7]{Maj26}) is the simple graph on $E_\triangle(G)$ in which two distinct triangle edges $e_1, e_2$ are adjacent if and only if $e_1$ and $e_2$ are two sides of a common triangle of $G$. The \emph{derived double cover} $D(G)$ \cite[Theorem 3.8]{Maj26} is the simple graph on $A_\triangle(G)$ in which $(x, y)$ and $(u, v)$ are adjacent if and only if either $y = u$ and $x \sim v$ or $x = v$ and $y \sim u$ (joining consecutive oriented triangle steps), equipped with the reversal involution $\mathrm{rev}(x, y) = (y, x)$ and the $2$-to-$1$ covering projection $\pi : A_\triangle(G) \to E_\triangle(G)$, $\pi(x, y) = \{x, y\}$.
+\item Write $d^*(G) = |\pi_0(D_*(G))|$ and $d(G) = |\pi_0(D(G))|$ for the numbers of connected components of $D_*(G)$ and $D(G)$. A component $C \in \pi_0(D_*(G))$ is \emph{split} if for some (equivalently, every) $a \in \pi^{-1}(C)$, the arrows $a$ and $\mathrm{rev}(a)$ lie in distinct components of $D(G)$, and \emph{non-split} otherwise. Denoting by $s(G)$ the number of split components of $D_*(G)$, every non-split component lifts to one component of $D(G)$ and every split component lifts to two, giving $d(G) = d^*(G) + s(G)$ with $0 \le s(G) \le d^*(G)$.
+\end{itemize}
+
+Let $\mathcal{G}_n$ be the set of isomorphism classes of simple graphs on $n$ vertices (concretely, the quotient of simple graphs on $[n] = \{0, \dots, n - 1\}$ by graph isomorphism), let $\mathcal{C}_n \subseteq \mathcal{G}_n$ be the subset of connected classes, and let $\mathcal{E}_n \subseteq \mathcal{C}_n$ be the subset of connected Eulerian classes, with cardinality $e_n = |\mathcal{E}_n|$. Following \cite[Section 6.1]{Maj26}, define the total star-preserving QLC count, total QLC count, star-preserving fraction, and two-variable connected Eulerian partition function by
+\begin{gather}
+Q_{*, n} = \sum_{[G] \in \mathcal{C}_n} \bigl|\mathrm{QLC}_*(G)\bigr|, \qquad
+  Q_n = \sum_{[G] \in \mathcal{C}_n} \bigl|\mathrm{QLC}(G)\bigr|, \qquad
+  S_n = \frac{Q_{*, n}}{Q_n}, \label{eq:q-totals} \\
+Z_n(u, v) = \sum_{[G] \in \mathcal{E}_n} u^{d^*(G)} v^{s(G)} \qquad (u, v \in \mathbb{R}), \label{eq:z-def}
+\end{gather}
+where $\mathrm{QLC}(G)$ and $\mathrm{QLC}_*(G)$ denote the sets of QLCs and star-preserving QLCs on a representative of $[G]$. Writing $\mathcal{C}_n^{\mathrm{co}} \subseteq \mathcal{C}_n$ for the subset of connected co-Eulerian classes (with cardinality $b_n = |\mathcal{C}_n^{\mathrm{co}}|$, including the bi-Eulerian subset $\mathcal{E}_n \cap \mathcal{C}_n^{\mathrm{co}}$ of cardinality $c_n = |\mathcal{E}_n \cap \mathcal{C}_n^{\mathrm{co}}|$, which contributes once to $Z_n$ and once to the co-Eulerian sum), Theorem~\ref{thm:qlc-class} yields the exact additive decompositions, valid for every $n \ge 2$,
+\begin{equation}\label{eq:q-decomp}
+Q_{*, n} = Z_n(2, 1) + \sum_{[G] \in \mathcal{C}_n^{\mathrm{co}}} 2^{d^*(G)}, \qquad
+  Q_n = Z_n(2, 2) + \sum_{[G] \in \mathcal{C}_n^{\mathrm{co}}} 2^{d^*(G) + s(G)}.
+\end{equation}
+
+In \cite[Proposition 6.1, Theorem 6.3, and Corollary 6.4]{Maj26}, Majid showed that the number of co-Eulerian classes is exponentially smaller than $e_n \sim 2^{\binom{n - 1}{2}} / n!$ (cf.\ Robinson \cite{Rob69}), and that a uniformly random connected Eulerian graph of order $n$ satisfies $d^*(G) = d(G) = 1$ and $s(G) = 0$ with probability $1 - O(e^{-c n})$ (while $\mathbb{E}[s(G)] \ge (1 - o(1))\binom{n}{3} 2^{-n}$, equation (6.1) of \cite{Maj26}). However, because atypical graphs can have $d^*(G)$ as large as $\Theta(n^2)$---so the multiplicative weight $2^{d^*(G)}$ or $4^{d^*(G)}$ reaches $2^{\Theta(n^2)}$, far exceeding any $e^{-c n}$ rare-event probability---convergence in probability does not by itself control the exponential moments $Q_{*, n}$ and $Q_n$. Based on exact enumeration for $n \le 13$ \cite[Section 6.1, Table 2, and Figures 2--3]{Maj26}, Shahn Majid formulated the following conjecture.
+
+\begin{conjecture*}[{Shahn Majid \cite[Conjecture 6.6]{Maj26}}]
+As $n \to \infty$, the total number of star-preserving QLCs on connected graphs of order $n$ satisfies $Q_{*, n} \sim 2 e_n$.
+\end{conjecture*}
+
+In \cite[Section 6.1]{Maj26}, Majid further examined whether the stronger total asymptotic $Z_n(2, 2) \sim 2 e_n$ holds, implying $Q_n \sim 2 e_n$ and hence $S_n = Q_{*, n} / Q_n \to 1$ (despite the slow empirical approach $S_{13} \approx 0.7822$ caused by isolated triangles); in \cite[Section 7.4, Corollary 7.10]{Maj26}, Majid identified isomorphism classes of quantum Riemannian geometries with $\mathrm{Aut}(G)$-orbits of QLCs; and in \cite[Sections 8.1--8.2, equations (8.1) and (8.5) and Figure 7]{Maj26}, Majid observed numerically that the lift- and vertex-averaged binary $\mathbb{F}_2$-scalar curvature in the uniform ($\beta = 0$) star-preserving Eulerian ensemble approaches mean $1/4$ with standard deviation near $1/4$.
+
+\subsection{Main results}
+
+We give a self-contained resolution of Conjecture 6.6 together with all of the companion problems above, accompanied by a complete formal proof in Lean 4. We begin with the exact algebraic classification of QLCs and star-preserving QLCs on an arbitrary connected finite simple graph.
+
+\begin{theorem}[Derived double-cover decomposition and QLC classification; cf.\ {\cite[Theorems 3.2, 3.5, and 3.8]{Maj26}}]\label{thm:qlc-class}
+For every finite simple graph $G$,
+\begin{equation}\label{eq:double-cover}
+d(G) = d^*(G) + s(G) \qquad \text{and} \qquad 0 \le s(G) \le d^*(G).
+\end{equation}
+Moreover, for every connected finite simple graph $G = (V, E)$ with $|V| \ge 2$, setting $q_{\mathrm{br}}(G) = \mathbf{1}[G \text{ is Eulerian}] + \mathbf{1}[G \text{ is co-Eulerian}]$,
+\begin{equation}\label{eq:qlc-counts}
+\bigl|\mathrm{QLC}(G)\bigr| = q_{\mathrm{br}}(G)\,2^{d(G)} = q_{\mathrm{br}}(G)\,2^{d^*(G) + s(G)}, \qquad
+  \bigl|\mathrm{QLC}_*(G)\bigr| = q_{\mathrm{br}}(G)\,2^{d^*(G)}.
+\end{equation}
+\end{theorem}
+
+To control the upper tail of $2^{d^*(G)}$ and $2^{d^*(G) + s(G)} \le 4^{d^*(G)}$ without incurring a $2^{\Theta(n^2)}$ explosion, decompose $d^*(G) = r_{\le M}(G) + r_{> M}(G)$, where for an integer $M \ge 0$, $r_{\le M}(G)$ (respectively $r_{> M}(G)$) is the number of connected components $C$ of $D_*(G)$ of cardinality $|C| \le M$ (respectively $|C| > M$). Since $|E_\triangle(G)| \le \binom{m}{2}$ in an $m$-vertex graph, trivially $r_{> M}(G) \le \binom{m}{2} / (M + 1)$, which can be made an arbitrarily small fraction of $m^2$ by choosing a fixed cutoff $M$. For the small components, we prove an elementary, sharp universal quadratic bound with leading constant $1/18$---sharpening the triangle-edge bound $d^*(G) \le |E(G)|/3 \le m(m - 1)/6$ of \cite[Corollary 6.4]{Maj26} by a factor of three, uniformly over all component sizes at most $M$ and without Szemeredi regularity---together with the resulting quadratic and single-vertex deletion bounds for $d^*(G)$.
+
+\begin{theorem}[Sharp universal small-component bound and structural bounds on $d^*(G)$]\label{thm:small-comp}
+Let $G = (V, E)$ be a finite simple graph on $m = |V|$ vertices and let $M \ge 0$ be an integer.
+\begin{enumerate}
+\item \emph{(Sharp small-component inequality.)} We have
+\begin{equation}\label{eq:anti-gallai-18}
+18\,r_{\le M}(G) \le m(m + M).
+\end{equation}
+\item \emph{(Sharpness.)} Equality holds at $(m, M) = (3, 3)$ on the triangle $K_3$, where $r_{\le 3}(K_3) = 1$ and $18 \cdot 1 = 3(3 + 3)$, and at $(m, M) = (9, 3)$ on the connected $4$-regular Eulerian graph $H_9 = K_{3, 3, 3} \setminus 3 K_3$ on $\mathbb{Z}_3 \times \mathbb{Z}_3$ (with $(i, a) \sim (j, b)$ iff $i \neq j$ and $b - a \in \{0, j - i\}$), whose $18$ edges partition into $6$ anti-Gallai-isolated triangles so that $r_{\le 3}(H_9) = 6$ and $18 \cdot 6 = 9(9 + 3)$.
+\item \emph{(Universal quadratic bound on $d^*(G)$.)} For every $M \ge 0$,
+\begin{equation}\label{eq:dstar-quad}
+d^*(G) \le \left(\frac{1}{18} + \frac{1}{2(M + 1)}\right) m^2 + \frac{M}{18}\,m.
+\end{equation}
+\item \emph{(Single-vertex deletion monotonicity.)} For every vertex $v_0 \in V$,
+\begin{equation}\label{eq:dstar-del}
+d^*(G) \le d^*(G - v_0) + \left\lfloor \frac{m - 1}{2} \right\rfloor.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+For illustration, taking $M = 24$ in \eqref{eq:dstar-quad} already gives $d^*(G) \le \frac{17}{225}\,m^2 + \frac{4}{3}\,m$ (in the proofs below we apply \eqref{eq:dstar-quad} at fixed cutoffs $M = 200$, $M = 500$, and $M = 150{,}000{,}000$). Moreover, for $r_{\le M}(G)$ itself to reach a positive fraction of $m^2$ in $G(m, 1/2)$, many cross-component non-extension constraints must hold simultaneously. Our third theorem quantifies this suppression by a uniform large-deviation inequality for $r_{\le M}(G)$ in $G(m, 1/2)$ with decay rate $2^{-(21/10) r}$, strictly overcoming $(17/4)^r < 2^{(209/100) r}$ since $\log_2(17/4) \approx 2.0875 < 2.1 = \frac{21}{10}$.
+
+\begin{theorem}[Large-deviation bound for small anti-Gallai components in $G(m, 1/2)$]\label{thm:gnp-ldp}
+For all integers $M \ge 3$, $m \ge 3$, and $r \ge 1$, the number of labeled simple graphs $G$ on $[m]$ with $r_{\le M}(G) = r$ satisfies
+\begin{equation}\label{eq:gnp-ldp}
+\bigl|\{G \text{ on } [m] : r_{\le M}(G) = r\}\bigr|
+  \le (m + 1)^{4 M m}\,2^{\binom{m}{2} - \frac{21}{10} r + 12 M m}.
+\end{equation}
+\end{theorem}
+
+The threshold $17/4 = 4.25 > 4 = 2 \cdot 2$ strictly contains both $(u, v) = (2, 1)$ (governing $Q_{*, n}$) and $(u, v) = (2, 2)$ (governing $Q_n$), with $4 < 17/4 < 2^{21/10} \approx 4.2871$. Combining Theorems~\ref{thm:small-comp} and~\ref{thm:gnp-ldp} with a pseudo-defect collapse analysis on $G(n - 1, 1/2)$, the parity-completion bijection to labeled Eulerian graphs on $[n]$, an inductive cut bound for disconnected Eulerian graphs, and a two-regime weighted Burnside argument over $\mathfrak{S}_n \setminus \{\mathrm{id}\}$ with a zero-codegree edge-matching refinement yields our partition-function phase theorem.
+
+\begin{theorem}[Supercritical Eulerian partition-function phase theorem]\label{thm:partition-fn}
+As $n \to \infty$, the number $e_n$ of connected Eulerian isomorphism classes of order $n$ satisfies
+\begin{equation}\label{eq:en-asymp}
+\lim_{n \to \infty} \frac{e_n}{2^{\binom{n - 1}{2}} / n!} = 1,
+\end{equation}
+and for all real parameters $u > 0$ and $v > 0$ satisfying $\max(u, u v) \le 17/4$,
+\begin{equation}\label{eq:zn-asymp}
+\lim_{n \to \infty} \frac{Z_n(u, v)}{u\,e_n} = 1.
+\end{equation}
+\end{theorem}
+
+Specializing Theorem~\ref{thm:partition-fn} to $(u, v) = (2, 1)$ and proving that the total number of QLCs on connected co-Eulerian isomorphism classes of order $n$ is at most $2 \cdot 2^{(492/1000) n^2 + 27 n} = o(e_n)$ (with $|\mathcal{C}_n^{\mathrm{co}}| \le 2 \cdot 2^{\lfloor 3 n^2 / 8 \rfloor + 2 n}$; see Proposition~\ref{prop:coeul}) resolves Conjecture 6.6 of \cite{Maj26}.
+
+\begin{theorem}[Resolution of Majid's Conjecture 6.6]\label{thm:conj-6-6}
+As $n \to \infty$,
+\begin{equation}\label{eq:qstar-asymp}
+\lim_{n \to \infty} \frac{Q_{*, n}}{2 e_n} = 1.
+\end{equation}
+\end{theorem}
+
+Specializing Theorem~\ref{thm:partition-fn} to $(u, v) = (2, 2)$ and $(u, v) = (1, 2)$ and controlling non-rigid graphs in the weighted Burnside sum resolves the total QLC asymptotic of \cite[Section 6.1]{Maj26}, the vanishing of the uniform expectation $\mathbb{E}[s(G)] = \frac{1}{e_n} \sum_{[G] \in \mathcal{E}_n} s(G)$, and the automorphism-quotiented counts
+\begin{equation}\label{eq:q-aut}
+Q_{*, n}^{\mathrm{Aut}} = \sum_{[G] \in \mathcal{C}_n} \bigl|\mathrm{QLC}_*(G) / \mathrm{Aut}(G)\bigr|, \quad
+  Q_n^{\mathrm{Aut}} = \sum_{[G] \in \mathcal{C}_n} \bigl|\mathrm{QLC}(G) / \mathrm{Aut}(G)\bigr|, \quad
+  S_n^{\mathrm{Aut}} = \frac{Q_{*, n}^{\mathrm{Aut}}}{Q_n^{\mathrm{Aut}}},
+\end{equation}
+where $\mathrm{Aut}(G)$ acts on $\mathrm{QLC}(G)$ and $\mathrm{QLC}_*(G)$ by functorial transport of connections along graph automorphisms \cite[Corollary 7.10]{Maj26}.
+
+\begin{theorem}[Total QLCs, star-preserving fraction, mean split count, and automorphism quotients]\label{thm:companion}
+As $n \to \infty$:
+\begin{enumerate}
+\item \emph{(Total QLC asymptotic.)} $\displaystyle \lim_{n \to \infty} \frac{Q_n}{2 e_n} = 1$.
+\item \emph{(Asymptotic star-preservation of QLCs.)} $\displaystyle \lim_{n \to \infty} S_n = \lim_{n \to \infty} \frac{Q_{*, n}}{Q_n} = 1$.
+\item \emph{(Vanishing mean split count.)} $\displaystyle \lim_{n \to \infty} \mathbb{E}[s(G)] = 0$.
+\item \emph{(Automorphism-quotiented asymptotics.)}
+\begin{equation}\label{eq:aut-limits}
+\lim_{n \to \infty} \frac{Q_{*, n}^{\mathrm{Aut}}}{2 e_n} = 1, \qquad
+  \lim_{n \to \infty} \frac{Q_n^{\mathrm{Aut}}}{2 e_n} = 1, \qquad
+  \lim_{n \to \infty} S_n^{\mathrm{Aut}} = 1.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Our seventh theorem explains the pronounced finite-size discrepancy observed in Table 2 and Figures 2--4 of \cite{Maj26} for $n \le 13$ (where for $n \ge 5$, $Q_{*, n}/(2 e_n)$ peaks near $1.33$ at $n = 9$, with $4731 / 3564 \approx 1.3274$, before falling to $1.0655$ at $n = 13$, while $S_n$ dips to $0.2667$ at $n = 9$ before climbing to $0.7822$ at $n = 13$). Writing $\tau_n = \binom{n}{3} 2^{-n}$ for the isolated-triangle rate (which reaches its maximum at $n \in \{8, 9\}$ and satisfies $\tau_{13} = 143 / 4096 \approx 0.0349$), each anti-Gallai-isolated triangle splits in $D(G)$ and increases both $d^*(G)$ and $s(G)$ by $1$, raising the star-preserving weight $2^{d^*}$ from $2$ to $4$ (excess $+1$ relative to $2 e_n$) and the total weight $2^{d^* + s}$ from $2$ to $8$ (excess $+3$ relative to $2 e_n$), leaving excess $3 - 1 = 2$ in $1 - S_n$ and $+1$ in $\mathbb{E}[s(G)]$ (recovering equation (6.1) of \cite{Maj26}).
+
+\begin{theorem}[Asymptotic isolated-triangle excess lower bounds]\label{thm:tri-excess}
+Put $\tau_n = \binom{n}{3} 2^{-n}$. For every $\varepsilon > 0$, there exists $N(\varepsilon)$ such that for all $n \ge N(\varepsilon)$,
+\begin{align}
+\frac{Q_{*, n}}{2 e_n} - 1 &\ge (1 - \varepsilon)\tau_n, &
+  \frac{Q_n}{2 e_n} - 1 &\ge (3 - \varepsilon)\tau_n, \label{eq:excess-12} \\
+1 - S_n &\ge (2 - \varepsilon)\tau_n, &
+  \mathbb{E}[s(G)] &\ge (1 - \varepsilon)\tau_n. \label{eq:excess-34}
+\end{align}
+\end{theorem}
+
+Finally, we determine the exact lift average and large-$n$ statistics of the binary $\mathbb{F}_2$-scalar curvature introduced in \cite[Section 8.2]{Maj26}. For a finite simple graph $G = (V, E)$, let $I_*(G)$ denote the set of star-compatible bimodule-lift coefficient tensors $\lambda : V^3 \to \mathbb{F}_2$, $(x, b, v) \mapsto \lambda_v^{xb}$, satisfying: (i) $\lambda_v^{xb} \neq 0$ implies $x \sim v \sim b$; (ii) $\sum_{v \in V} \lambda_v^{xb} = 1$ in $\mathbb{F}_2$ whenever $N_G(x) \cap N_G(b) \neq \emptyset$; and (iii) $\lambda_v^{xb} = \lambda_v^{bx}$ for all $x, b, v \in V$. Given a star-preserving Eulerian parameter $\alpha : \pi_0(D_*(G)) \to \mathbb{F}_2$ and $\lambda \in I_*(G)$, the binary scalar curvature at $y \in V$ \cite[equation (8.5)]{Maj26} is
+\begin{equation}\label{eq:bin-scal}
+\mathrm{Scal}_\lambda(G, \alpha)(y)
+  = \sum_{x : \{x, y\} \in E_\triangle(G)} \alpha\bigl([\{x, y\}]\bigr)
+    \sum_{v \in N_G(x) \cap N_G(y)} \lambda_v^{xx} \in \mathbb{F}_2.
+\end{equation}
+Let $\iota : \mathbb{F}_2 \to \{0, 1\} \subset \mathbb{R}$ be the indicator of $1 \in \mathbb{F}_2$, and define the lift- and vertex-averaged scalar curvature
+\begin{equation}\label{eq:mean-scal}
+\overline{\mathrm{Scal}}(G, \alpha)
+  = \frac{1}{|V|\,|I_*(G)|} \sum_{\lambda \in I_*(G)} \sum_{y \in V}
+    \iota\bigl(\mathrm{Scal}_\lambda(G, \alpha)(y)\bigr) \in \left[0, \frac{1}{2}\right].
+\end{equation}
+Call a vertex $y \in V$ \emph{curvature-active} for $(G, \alpha)$ if there exists a triangle edge $e \in E_\triangle(G)$ with $y \in e$ and $\alpha([e]) = 1$, and write $V_{\mathrm{act}}(G, \alpha) \subseteq V$ for the set of curvature-active vertices. For each order $n$ and integer $k \ge 0$, define the uniform ($\beta = 0$) star-preserving Eulerian moment sums
+\begin{equation}\label{eq:mnk}
+M_{n, k} = \sum_{[G] \in \mathcal{E}_n}
+  \sum_{\alpha : \pi_0(D_*(G)) \to \mathbb{F}_2} \overline{\mathrm{Scal}}(G, \alpha)^k,
+\end{equation}
+together with the fixed-order-$n$ statistics $\mu_n = M_{n, 1} / M_{n, 0}$ and $\sigma_n = (M_{n, 2} / M_{n, 0} - \mu_n^2)^{1/2}$, and the cumulative ($4 \le k \le n$, as in \cite[equation (8.1) and Figure 7]{Maj26}) mean and standard deviation
+\begin{equation}\label{eq:cumul-stats}
+\mu_{\le n} = \frac{\sum_{k = 4}^n M_{k, 1}}{\sum_{k = 4}^n M_{k, 0}}, \qquad
+  \sigma_{\le n} = \sqrt{\frac{\sum_{k = 4}^n M_{k, 2}}{\sum_{k = 4}^n M_{k, 0}} - \mu_{\le n}^2}.
+\end{equation}
+
+\begin{theorem}[Exact lift-averaged binary scalar curvature and $1/4$ ensemble limits]\label{thm:scalar}
+The following statements hold.
+\begin{enumerate}
+\item \emph{(Exact lift average.)} For every nonempty finite simple graph $G = (V, E)$ and every $\alpha : \pi_0(D_*(G)) \to \mathbb{F}_2$,
+\begin{equation}\label{eq:scal-closed}
+\overline{\mathrm{Scal}}(G, \alpha) = \frac{|V_{\mathrm{act}}(G, \alpha)|}{2 |V|}.
+\end{equation}
+\item \emph{(Fixed-order and cumulative ensemble limits at $\beta = 0$.)} As $n \to \infty$,
+\begin{equation}\label{eq:scal-limits}
+\lim_{n \to \infty} \mu_n = \frac{1}{4}, \qquad
+  \lim_{n \to \infty} \sigma_n = \frac{1}{4}, \qquad
+  \lim_{n \to \infty} \mu_{\le n} = \frac{1}{4}, \qquad
+  \lim_{n \to \infty} \sigma_{\le n} = \frac{1}{4}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact small-order statistics and organization}
+
+Table~\ref{tab:small-n} records the exact values of the enumerative, automorphism-quotiented, and binary scalar curvature invariants for $2 \le n \le 7$ (agreeing with Tables 1 and 2 and Figures 4 and 7 of \cite{Maj26}; here $b_4 = 2$ comprises $K_4$ and the bi-Eulerian $4$-cycle $C_4$ with $c_4 = 1$, while $b_6 = 4$ includes $c_6 = 2$ bi-Eulerian classes, and $\sum_{n = 2}^6 Q_{*, n}^{\mathrm{Aut}} = 36$ as in \cite[Section 7.5]{Maj26}). For $n = 8, \dots, 13$, the exact counts of \cite[Table 2]{Maj26} reach $e_{13} = 12{,}798{,}435{,}868$, $Q_{*, 13} = 27{,}274{,}476{,}608$ (with $Q_{*, 13}/(2 e_{13}) \approx 1.0655$, compared with the isolated-triangle term $1 + \tau_{13} \approx 1.0349$), and $Q_{13} = 34{,}870{,}883{,}156$ (with $S_{13} \approx 0.7822$); higher moments and small non-triangle split components account for the remaining finite-size gap before exponential decay sets in for $n \ge 20$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact QLC, automorphism-orbit, and $\beta = 0$ binary scalar curvature statistics for connected graphs of order $2 \le n \le 7$ (decimals rounded to $4$ places).}\label{tab:small-n}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}cccccccccccccc@{}}
+\toprule
+$n$ & $e_n$ & $b_n$ & $Q_{*, n}$ & $Q_n$ & $S_n$ & $\mathbb{E}[s]$ & $Q_{*, n}^{\mathrm{Aut}}$ & $Q_n^{\mathrm{Aut}}$ & $M_{n, 0}$ & $\mu_n$ & $\sigma_n$ & $\mu_{\le n}$ & $\sigma_{\le n}$ \\
+\midrule
+$2$ & $0$ & $1$ & $1$ & $1$ & $1$ & -- & $1$ & $1$ & $0$ & -- & -- & -- & -- \\
+$3$ & $1$ & $0$ & $2$ & $4$ & $1/2$ & $1$ & $2$ & $3$ & $2$ & $1/4$ & $1/4$ & -- & -- \\
+$4$ & $1$ & $2$ & $4$ & $4$ & $1$ & $0$ & $4$ & $4$ & $1$ & $0$ & $0$ & $0$ & $0$ \\
+$5$ & $4$ & $0$ & $9$ & $23$ & $9/23$ & $3/4$ & $8$ & $12$ & $9$ & $7/30$ & $0.2211$ & $21/100$ & $0.2211$ \\
+$6$ & $8$ & $4$ & $21$ & $31$ & $21/31$ & $1/2$ & $21$ & $26$ & $14$ & $5/28$ & $0.2156$ & $23/120$ & $0.2185$ \\
+$7$ & $37$ & $0$ & $95$ & $289$ & $95/289$ & $29/37$ & $87$ & $148$ & $95$ & $309/1330$ & $0.2052$ & $1867/8330$ & $0.2086$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~\ref{thm:scalar}(2) shows that the limiting cumulative standard deviation at $\beta = 0$ is $1/4 = 0.25$, arising from the asymptotic bimodal splitting of $\overline{\mathrm{Scal}}(G, \alpha)$ into an equal mixture of a point mass at $0$ (from $\alpha \equiv 0$) and a point mass at $1/2$ (from $\alpha \equiv 1$, since every vertex of a typical Eulerian graph belongs to a triangle and $d^*(G) = 1$). At small orders $n \in \{5, 6, 7\}$, triangle-free and partially triangle-covered graphs introduce intermediate values $k / (2 n) \in (0, 1/2)$ that slightly depress $\sigma_{\le n} \approx 0.21$ below its limit $0.25$.
+
+The paper is organized into five proof sections and a summary of the Lean 4 formalization. Section~\ref{sec:qlc} proves Theorem~\ref{thm:qlc-class} from the bimodule QLC axioms and constructs the isomorphism pushforward on QLCs. Section~\ref{sec:extremal} proves Theorem~\ref{thm:small-comp} together with the symmetric square-zero matrix bound for co-Eulerian QLC sums. Section~\ref{sec:ldp} proves Theorem~\ref{thm:gnp-ldp} by extracting maximal disjoint triangle witnesses for small components and decoupling pairwise cross-component constraints via $K_{3, 3}$ partial matchings (of exact density $34/512 = 17/256$). Section~\ref{sec:partition} combines a four-tier pseudo-defect stratification of $G(m, 1/2)$, the Eulerian parity-completion bijection, inductive disconnected-graph suppression, a two-regime weighted Burnside bound using zero-codegree edge matchings, and an inclusion-exclusion isolated-triangle construction to prove Theorems~\ref{thm:partition-fn}--\ref{thm:tri-excess}. Section~\ref{sec:scalar} constructs the lift-toggling involution and proves Theorem~\ref{thm:scalar}, and Section~\ref{sec:lean} documents the formal verification in Lean 4.
+
+\section{Classification of Quantum Levi-Civita Connections and the Derived Double Cover}\label{sec:qlc}
+
+\subsection{Covering structure of \texorpdfstring{$\pi : D(G) \to D_*(G)$}{pi : D(G) -> D*(G)}}
+
+We first prove the universal double-cover relation $d(G) = d^*(G) + s(G)$ for an arbitrary finite simple graph $G$.
+
+\begin{proof}[Proof of \eqref{eq:double-cover} in Theorem~\ref{thm:qlc-class}]
+Let $a_1 = (x, y)$ and $a_2 = (u, v)$ be arrows in $A_\triangle(G)$. If $a_1 \sim_{D(G)} a_2$, say $y = u$ and $x \sim_G v$ (so $x \neq v$ as $G$ is loopless, and the dual case $x = v$, $y \sim_G u$ is symmetric), then $\pi(a_1) = \{x, y\}$ and $\pi(a_2) = \{y, v\}$ are distinct sides of the triangle $\{x, y, v\}$ and hence $\pi(a_1) \sim_{D_*(G)} \pi(a_2)$; moreover $\mathrm{rev}(a_2) = (v, y) \sim_{D(G)} (y, x) = \mathrm{rev}(a_1)$, so $\mathrm{rev}$ is a graph involution of $D(G)$ inducing an involution $\widetilde{\mathrm{rev}}$ on $\pi_0(D(G))$, while $\pi$ induces a surjection $\widetilde{\pi} : \pi_0(D(G)) \to \pi_0(D_*(G))$.
+
+Conversely, suppose $e_1 \sim_{D_*(G)} e_2$, so $e_1 = \{x, y\}$ and $e_2 = \{y, z\}$ for a triangle $\{x, y, z\}$ of $G$. For the two lifts of $e_1$, we have $(x, y) \sim_{D(G)} (y, z)$ (lifting $e_2$) and $(y, x) \sim_{D(G)} (x, z) \sim_{D(G)} (z, y)$ (also lifting $e_2$, in two steps around the triangle). By induction along walks in $D_*(G)$, for any $a, b \in A_\triangle(G)$ with $\widetilde{\pi}([a]) = \widetilde{\pi}([b])$, the component $[b] \in \pi_0(D(G))$ equals either $[a]$ or $[\mathrm{rev}(a)]$. Consequently:
+\begin{enumerate}
+\item whether $[a] \neq [\mathrm{rev}(a)]$ depends only on $C = \widetilde{\pi}([a]) \in \pi_0(D_*(G))$, because $[b] \in \{[a], [\mathrm{rev}(a)]\}$ implies $\{[b], [\mathrm{rev}(b)]\} = \{[a], [\mathrm{rev}(a)]\}$;
+\item for each $C \in \pi_0(D_*(G))$, the fiber $\widetilde{\pi}^{-1}(C) = \{[a], [\mathrm{rev}(a)]\}$ has cardinality $1$ if $C$ is non-split and cardinality $2$ if $C$ is split.
+\end{enumerate}
+Partitioning $\pi_0(D(G)) = \bigsqcup_{C \in \pi_0(D_*(G))} \widetilde{\pi}^{-1}(C)$ yields $d(G) = (d^*(G) - s(G)) + 2 s(G) = d^*(G) + s(G)$, and $s(G) \le d^*(G)$ holds because split components form a subset of $\pi_0(D_*(G))$.
+\end{proof}
+
+\subsection{Parametrization of torsion-free connections and metric compatibility}
+
+Now let $G = (V, E)$ be connected with $|V| \ge 2$, and let $(\nabla, \sigma)$ be a QLC on $(G, g)$ over $\mathbb{F}_2$. Because $\Omega^1(G)$ is inner with generator $\theta$, we determine the exact basis coefficients of $\sigma$ and $\nabla$ directly from axioms (1)--(4).
+
+For each vertex $u \in V$, let $\delta_u \in \mathbb{F}_2(V)$ be the point indicator, so $(\mathrm{d}\delta_u)(a, b) = \delta_u(b) + \delta_u(a)$. Every basis $1$-form satisfies $\omega_{x \to y} = \delta_x \cdot \omega_{x \to y} \cdot \delta_y$, and by bimodule linearity $\sigma(\omega_{x \to y \to z})$ is supported on $2$-paths $(x, w, z)$ with the same outer endpoints $x$ and $z$:
+\begin{equation}\label{eq:sigma-block}
+\sigma(\omega_{x \to y \to z})
+  = \sum_{w \in N_G(x) \cap N_G(z)} \sigma_{x, z}(y, w)\,\omega_{x \to w \to z}, \qquad
+  \sigma_{x, z}(y, w) \in \mathbb{F}_2.
+\end{equation}
+Similarly, applying the left Leibniz rule with $\delta_x$ shows that for any $(x, y) \in \mathrm{Arr}(G)$ and any $2$-path $(a, b, c) \in \mathrm{Path}_2(G)$ with $a \neq x$,
+\[
+(\nabla\omega_{x \to y})(a, b, c) = \begin{cases}
+  (\mathrm{d}\delta_x)(a, b) = 1 & \text{if } (b, c) = (x, y), \\
+  0 & \text{if } (b, c) \neq (x, y).
+\end{cases}
+\]
+Next, applying the right Leibniz rule to $\omega_{x \to y} \cdot \delta_z$ relates the remaining $a = x$ slice $(\nabla\omega_{x \to y})(x, b, c)$ directly to $\sigma$:
+\begin{itemize}
+\item for $c \neq y$, $(\nabla\omega_{x \to y})(x, b, c) = \sigma(\omega_{x \to y} \otimes \mathrm{d}\delta_c)(x, b, c) = \mathbf{1}[y \sim c]\,\sigma_{x, c}(y, b)$ (in particular, on the backtracking slice $c = x$, $(\nabla\omega_{x \to y})(x, b, x) = \sigma_{x, x}(y, b)$);
+\item for $c = y$ and any $b \in N_G(x) \cap N_G(y)$, the defect $\alpha_0(\omega_{x \to y})(x, b, y) = (\nabla\omega_{x \to y})(x, b, y) + (\theta \otimes \omega_{x \to y})(x, b, y) + \sigma(\omega_{x \to y} \otimes \theta)(x, b, y)$ is independent of $b$ by torsion-freeness on the endpoint block $(x, y)$.
+\end{itemize}
+
+Define the standard connection pair $(\nabla_{q, \alpha}, \sigma_{q, \alpha})$ attached to any valid parameter pair $(q, \alpha)$, consisting of a braiding bit $q \in \mathbb{F}_2$ (valid when $q = 0$ and $G$ is Eulerian, or when $q = 1$ and $G$ is co-Eulerian) and a function $\alpha : A_\triangle(G) \to \mathbb{F}_2$ constant on every connected component of $D(G)$:
+\begin{equation}\label{eq:std-sigma}
+\sigma_{q, \alpha}(\omega_{x \to y \to z}) = \begin{cases}
+  \omega_{x \to y \to x} + (1 + q) \sum_{w \sim x} \omega_{x \to w \to x}
+    & \text{if } x = z, \\
+  \omega_{x \to y \to z} + \bigl(1 + q + \alpha(x, z)\bigr)
+    \sum_{w \in N_G(x) \cap N_G(z)} \omega_{x \to w \to z}
+    & \text{if } x \neq z,\, x \sim z, \\
+  \omega_{x \to y \to z} + (1 + q)
+    \sum_{w \in N_G(x) \cap N_G(z)} \omega_{x \to w \to z}
+    & \text{if } x \neq z,\, x \not\sim z,
+\end{cases}
+\end{equation}
+and
+\begin{equation}\label{eq:std-nabla}
+\begin{aligned}
+\nabla_{q, \alpha}(\omega_{x \to y})
+  &= \theta \otimes \omega_{x \to y} + \sigma_{q, \alpha}(\omega_{x \to y} \otimes \theta) \\
+  &\quad + \mathbf{1}[(x, y) \in A_\triangle(G)]\,\alpha(x, y)
+    \sum_{w \in N_G(x) \cap N_G(y)} \omega_{x \to w \to y}.
+\end{aligned}
+\end{equation}
+
+\begin{proof}[Proof of \eqref{eq:qlc-counts} in Theorem~\ref{thm:qlc-class}]
+We verify in four steps that $(q, \alpha) \mapsto (\nabla_{q, \alpha}, \sigma_{q, \alpha})$ is a bijection from the set of valid parameter pairs onto $\mathrm{QLC}(G)$, restricting to a bijection onto $\mathrm{QLC}_*(G)$ precisely when $\alpha \circ \mathrm{rev} = \alpha$.
+
+\emph{Step 1 (Torsion-freeness and uniform endpoint shifts).} For any QLC $(\nabla, \sigma)$ and $(x, y) \in \mathrm{Arr}(G)$, the minimal wedge equivalence $\nabla\omega_{x \to y} \equiv_\wedge \theta \otimes \omega_{x \to y} + \omega_{x \to y} \otimes \theta$ implies that on every endpoint block $(x, c)$ with $c \neq y$ and $y \sim c$, the difference $\sigma_{x, c}(y, b) + \delta_{y, b}$ is independent of $b \in N_G(x) \cap N_G(c)$, hence equals a scalar $\beta_{x, c}(y) \in \mathbb{F}_2$; and on $(x, y)$, the difference $(\nabla\omega_{x \to y})(x, b, y) + 1$ is independent of $b \in N_G(x) \cap N_G(y)$, hence equals a scalar $\mu(x, y) \in \mathbb{F}_2$.
+
+\emph{Step 2 (Metric compatibility fixes $q$ and $\alpha$ and recovers $(\nabla_{q, \alpha}, \sigma_{q, \alpha})$).} Expanding $g = \sum_{u \sim v} \omega_{u \to v} \otimes \omega_{v \to u}$, the equation $\nabla_2(g)(x, b, c, d) = 0$ on a $3$-path $(x, b, c, d) \in \mathrm{Path}_3(G)$ reads
+\begin{equation}\label{eq:metric-compat}
+(\nabla\omega_{d \to c})(x, b, c)
+  + \sum_{v \sim x} \sigma_{x, c}(v, b)\,(\nabla\omega_{v \to x})(v, c, d) = 0
+  \qquad \text{in } \mathbb{F}_2.
+\end{equation}
+Separating the endpoint regimes of $(x, b, c, d)$ and combining with Step 1 yields:
+\begin{enumerate}
+\item \emph{Backtracking block $x = c$:} there is a local bit $q_x \in \mathbb{F}_2$ such that $\sigma_{x, x}(y, b) = \delta_{y, b} + (1 + q_x)$ for all $y, b \in N_G(x)$, and comparing across each edge $x \sim c$ propagates $q_x = q_c$ to a single constant $q \in \mathbb{F}_2$ on the connected graph $G$. When $q = 0$, evaluating \eqref{eq:metric-compat} forces $\deg_G(x)$ to be even for every $x \in V$ (so $G$ is Eulerian); when $q = 1$, evaluating \eqref{eq:metric-compat} on distinct endpoints $x \neq c$ forces $|N_G(x) \cap N_G(c)|$ to be even (so $G$ is co-Eulerian).
+\item \emph{Chordless block $x \neq c$, $x \not\sim c$:} $\sigma_{x, c}(y, b) = \delta_{y, b} + (1 + q)$ for all $y, b \in N_G(x) \cap N_G(c)$.
+\item \emph{Triangle block $(x, c) \in A_\triangle(G)$:} with $\alpha(x, c) \in \mathbb{F}_2$ determined by $\mu(x, c) = q + \alpha(x, c)$, one has $\sigma_{x, c}(y, b) = \delta_{y, b} + (1 + q + \alpha(x, c))$ for all $y, b \in N_G(x) \cap N_G(c)$ and $(\nabla\omega_{x \to c})(x, b, c) = 1 + q + \alpha(x, c)$ for all $b \in N_G(x) \cap N_G(c)$, matching \eqref{eq:std-sigma}--\eqref{eq:std-nabla}.
+\item \emph{Oriented triangle step $(x, y) \sim_{D(G)} (y, z)$:} evaluating $\nabla_2(g)$ around a triangle $x \sim y \sim z \sim x$ yields $\alpha(x, y) + \alpha(y, z) = 0$, so $\alpha(x, y) = \alpha(y, z)$ and $\alpha$ is constant along every connected component of $D(G)$.
+\end{enumerate}
+Hence $(\nabla, \sigma) = (\nabla_{q, \alpha}, \sigma_{q, \alpha})$ for a valid pair $(q, \alpha)$.
+
+\emph{Step 3 (Sufficiency and injectivity).} Conversely, for every valid pair $(q, \alpha)$, direct substitution verifies axioms (1)--(4) for $(\nabla_{q, \alpha}, \sigma_{q, \alpha})$: each endpoint block $\sigma_{x, z}$ has the form $I + \beta J$ (where $J$ is the all-ones matrix on $N_G(x) \cap N_G(z)$), every added term is uniform on its endpoint block (preserving $\equiv_\wedge$), and all cross-terms of $\nabla_2(g)$ cancel in characteristic $2$ under either $q = 0$ (even degrees) or $q = 1$ (even codegrees) when $\alpha$ is constant on components of $D(G)$. Moreover, $(q, \alpha)$ is uniquely recovered from $(\nabla_{q, \alpha}, \sigma_{q, \alpha})$: since $G$ is connected and $|V| \ge 2$, some arrow $(x, y)$ exists and $\sigma_{q, \alpha}(\omega_{x \to y \to x})(x, y, x) = 1 + (1 + q) = q$, while for every $a = (x, y) \in A_\triangle(G)$ and any $b \in N_G(x) \cap N_G(y)$ one has $(\nabla_{q, \alpha}\omega_{x \to y})(x, b, y) = 1 + q + \alpha(a)$, recovering $\alpha(a)$.
+
+\emph{Step 4 (Star-preservation and cardinality).} Conjugating \eqref{eq:std-sigma} by $\dagger$ exchanges the $(x, z)$ and $(z, x)$ blocks, while applying $\sigma_{q, \alpha} \circ \dagger$ to \eqref{eq:std-nabla} and comparing with $\nabla_{q, \alpha}(\omega_{y \to x})$ checks all non-triangle entries identically and, on any triangle $2$-path $(y, b, x)$ with $b \in N_G(x) \cap N_G(y)$, reduces both $(\dagger \circ \sigma_{q, \alpha})^2 = \mathrm{id}$ and $\sigma_{q, \alpha}(\dagger(\nabla_{q, \alpha}\omega_{x \to y})) = \nabla_{q, \alpha}(\omega_{y \to x})$ to $\alpha(x, y) = \alpha(y, x)$, that is, $\alpha \circ \mathrm{rev} = \alpha$. By Section 2.1, component-constant functions on $D(G)$ have cardinality $2^{d(G)}$, and those satisfying $\alpha \circ \mathrm{rev} = \alpha$ correspond bijectively to functions $\pi_0(D_*(G)) \to \mathbb{F}_2$, of cardinality $2^{d^*(G)}$. Since the set of valid $q \in \mathbb{F}_2$ has cardinality $q_{\mathrm{br}}(G)$, we obtain $|\mathrm{QLC}(G)| = q_{\mathrm{br}}(G)\,2^{d(G)}$ and $|\mathrm{QLC}_*(G)| = q_{\mathrm{br}}(G)\,2^{d^*(G)}$.
+\end{proof}
+
+\subsection{Functoriality under graph isomorphisms}
+
+Any graph isomorphism $\varphi : G \xrightarrow{\sim} H$ induces linear bijections $\varphi^* : \Omega^1(H) \to \Omega^1(G)$ and $\varphi^* : T^2(H) \to T^2(G)$ by precomposition with $\varphi$ on vertices, intertwining the bimodule actions, $\mathrm{d}$, $\equiv_\wedge$, $*$, $\dagger$, and the Euclidean metrics $g_G$ and $g_H$. Conjugating $(\nabla, \sigma) \in \mathrm{QLC}(G)$ by $\varphi^*$ defines a pushforward map $\varphi_* : \mathrm{QLC}(G) \to \mathrm{QLC}(H)$ satisfying $\mathrm{id}_* = \mathrm{id}$, $(\psi \circ \varphi)_* = \psi_* \circ \varphi_*$, and preserving $\mathrm{QLC}_*$. In particular, $\mathrm{Aut}(G)$ acts on $\mathrm{QLC}(G)$ and $\mathrm{QLC}_*(G)$ with isomorphism-invariant orbit counts (equal to $|\mathrm{QLC}(G)|$ and $|\mathrm{QLC}_*(G)|$ when $|\mathrm{Aut}(G)| = 1$), and $d^*(G)$, $d(G)$, $s(G)$, $q_{\mathrm{br}}(G)$, $|\mathrm{QLC}(G)|$, and $|\mathrm{QLC}_*(G)|$ are constant on isomorphism classes.
+
+\section{Sharp Universal Anti-Gallai Bounds and Co-Eulerian Suppression}\label{sec:extremal}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:small-comp}}{Theorem 1.2}}
+
+Two distinct connected components of $D_*(G)$ are edge-disjoint in $G$ and cannot share two sides of a triangle: for every $C \in \pi_0(D_*(G))$ and every edge $\{x, y\} \in C$, every common neighbor $z \in N_G(x) \cap N_G(y)$ has both $\{x, z\} \in C$ and $\{y, z\} \in C$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:small-comp}]
+(1) Let $\mathcal{S} = \{C \in \pi_0(D_*(G)) : |C| \le M\}$, so $r_{\le M}(G) = |\mathcal{S}|$. If $r_{\le M}(G) = 0$ (including $m = 0$), the inequality is immediate; assume $r_{\le M}(G) \ge 1$. For each $C \in \mathcal{S}$, pick an edge in $C$ and a triangle $T_C = \{x_C, y_C, z_C\}$ containing that edge. Its three sides are pairwise adjacent in $D_*(G)$, hence all belong to $C$ (so $|C| \ge 3$), and the triangles $\{T_C : C \in \mathcal{S}\}$ are pairwise edge-disjoint. Set $E_{\mathcal{S}} = \bigsqcup_{C \in \mathcal{S}} C$, $N_{\mathcal{S}}(u) = \{w \in V : \{u, w\} \in E_{\mathcal{S}}\}$, $\deg_{\mathcal{S}}(u) = |N_{\mathcal{S}}(u)|$, and $d_0(u) = 2\,|\{C \in \mathcal{S} : u \in T_C\}|$. Each $C$ with $u \in T_C$ contributes two edges of $C$ incident to $u$, disjoint across $C \in \mathcal{S}$, so $d_0(u) \le \deg_{\mathcal{S}}(u)$ for every $u \in V$.
+
+Fix $C \in \mathcal{S}$ with $T_C = \{x, y, z\}$, and for each $w \in V \setminus T_C$ let $c(w) = |\{u \in T_C : w \in N_{\mathcal{S}}(u)\}| \in \{0, 1, 2, 3\}$, with fiber counts $a_k = |\{w \in V \setminus T_C : c(w) = k\}|$ ($k = 0, 1, 2, 3$), so $a_0 + a_1 + a_2 + a_3 = m - 3$. Every $u \in T_C$ is adjacent in $E_{\mathcal{S}}$ to the other two vertices of $T_C$, giving
+\[
+\deg_{\mathcal{S}}(x) + \deg_{\mathcal{S}}(y) + \deg_{\mathcal{S}}(z)
+  = 6 + a_1 + 2 a_2 + 3 a_3 = (m + 3) - a_0 + a_2 + 2 a_3
+  \le m + 3 + a_2 + 2 a_3.
+\]
+On the other hand, if $c(w) = 2$, say $w \in N_{\mathcal{S}}(x) \cap N_{\mathcal{S}}(y)$, then $\{x, w, y\}$ shares $\{x, y\}$ with $C$, so both $\{x, w\}$ and $\{y, w\}$ lie in $C$; if $c(w) = 3$, then all three edges $\{x, w\}, \{y, w\}, \{z, w\}$ lie in $C$. Together with the three sides of $T_C$, these edges are pairwise distinct, so $|C| \ge 3 + 2 a_2 + 3 a_3 \ge 3 + a_2 + 2 a_3$. Since $|C| \le M$, we deduce that
+\[
+d_0(x_C) + d_0(y_C) + d_0(z_C)
+  \le \deg_{\mathcal{S}}(x_C) + \deg_{\mathcal{S}}(y_C) + \deg_{\mathcal{S}}(z_C)
+  \le m + |C| \le m + M.
+\]
+Now $\sum_{u \in V} d_0(u) = 6 r_{\le M}(G)$, and writing $d_0(u) = 2 t(u)$ with $t(u) = |\{C \in \mathcal{S} : u \in T_C\}|$ gives $\sum_{C \in \mathcal{S}} (d_0(x_C) + d_0(y_C) + d_0(z_C)) = \sum_{u \in V} t(u)\,d_0(u) = \frac{1}{2} \sum_{u \in V} d_0(u)^2$. Applying Cauchy--Schwarz yields
+\[
+36\,r_{\le M}(G)^2 = \Bigl(\sum_{u \in V} d_0(u)\Bigr)^2
+  \le m \sum_{u \in V} d_0(u)^2 \le 2 m\,r_{\le M}(G)\,(m + M),
+\]
+and dividing by $2 r_{\le M}(G) > 0$ gives $18 r_{\le M}(G) \le m(m + M)$.
+
+(2) Every inequality in (1) is tight when $G$ is edge-partitioned into $r$ anti-Gallai-isolated triangles ($a_0 = a_2 = a_3 = 0$, $|C| = M = 3$) and $d_0(u) = \deg_G(u) = (m + 3)/3$ is constant. At $(m, M) = (3, 3)$, $K_3$ has $|E_\triangle(K_3)| = 3$ forming a single component of size $3$, so $r_{\le 3}(K_3) = 1$ and $18 \cdot 1 = 3 \cdot 6$. At $(m, M) = (9, 3)$, the graph $H_9$ on $\mathbb{Z}_3 \times \mathbb{Z}_3$ has $(i, a) \sim (j, b)$ iff $i \neq j$ and either $b = a$ or $b - a = j - i$; it is connected and $4$-regular (hence Eulerian), and its $18$ edges partition into the $6$ triangles $T_{a, \delta} = \{(0, a), (1, a + \delta), (2, a + 2\delta)\}$ for $a \in \mathbb{Z}_3$ and $\delta \in \{0, 1\}$. If $(k, c)$ is adjacent to two vertices $(i, a + \delta i)$ and $(j, a + \delta j)$ of $T_{a, \delta}$, then $k$ is the unique element of $\mathbb{Z}_3 \setminus \{i, j\}$, and in $\mathbb{Z}_3$ the conditions $c - (a + \delta i) \in \{0, k - i\}$ and $c - (a + \delta j) \in \{0, k - j\}$ have the unique solution $c = a + \delta k$ (since $i \neq j$ rules out $c = a + k - i = a + k - j$ for $\delta = 0$ and $c = a + i = a + j$ for $\delta = 1$). Thus each edge of $T_{a, \delta}$ belongs to the unique triangle $T_{a, \delta}$, so $D_*(H_9)$ has $6$ components of size $3$, $r_{\le 3}(H_9) = 6$, and $18 \cdot 6 = 108 = 9(9 + 3)$.
+
+(3) Write $d^*(G) = r_{\le M}(G) + r_{> M}(G)$. Distinct components counted by $r_{> M}(G)$ are pairwise disjoint subsets of $E_\triangle(G)$ of size at least $M + 1$, so $(M + 1)\,r_{> M}(G) \le |E_\triangle(G)| \le \binom{m}{2} \le m^2 / 2$. Combining $r_{> M}(G) \le \frac{m^2}{2(M + 1)}$ with $r_{\le M}(G) \le \frac{m^2}{18} + \frac{M}{18}\,m$ from (1) gives \eqref{eq:dstar-quad}.
+
+(4) Fix $v_0 \in V$ and put $G' = G - v_0$ on $W = V \setminus \{v_0\}$ ($|W| = m - 1$ for $m \ge 1$). The inclusion $\iota : E_\triangle(G') \hookrightarrow E_\triangle(G)$ is a homomorphism $D_*(G') \to D_*(G)$ and preserves connectedness. Let $\mathcal{N} \subseteq \pi_0(D_*(G))$ be the set of components disjoint from $\iota(E_\triangle(G'))$, so $d^*(G) \le d^*(G') + |\mathcal{N}|$. Every $C \in \mathcal{N}$ contains a triangle of $G$, which must contain $v_0$ (else its edges would lie in $\iota(E_\triangle(G'))$), yielding distinct $u_C, w_C \in W$ with $\{v_0, u_C\}, \{v_0, w_C\} \in C$. Since distinct components in $\mathcal{N}$ are edge-disjoint, the pairs $\{u_C, w_C\} \subseteq W$ are pairwise disjoint, so $2 |\mathcal{N}| \le m - 1$ and $|\mathcal{N}| \le \lfloor (m - 1)/2 \rfloor$.
+\end{proof}
+
+\subsection{Total QLC count on co-Eulerian graphs}
+
+Every connected co-Eulerian graph $G$ on $[n]$ has $\mathbb{F}_2$-adjacency matrix $A$ satisfying $(A^2)_{x, y} = |N_G(x) \cap N_G(y)| \bmod 2 = 0$ for all $x \neq y$ and $(A^2)_{x, x} = \deg_G(x) \bmod 2 = d_x \in \mathbb{F}_2$; since $d_x A_{x, y} = (A^3)_{x, y} = A_{x, y} d_y$, connectivity forces $d_x$ to be independent of $x$. Hence either $B = A$ (bi-Eulerian case) or $B = A + I_n$ (odd-degree case) is symmetric and square-zero over $\mathbb{F}_2$: $B^{\mathsf{T}} = B$ and $B^2 = 0$.
+
+\begin{proposition}[Exponential suppression of co-Eulerian QLC sums]\label{prop:coeul}
+For every integer $n \ge 0$,
+\begin{equation}\label{eq:coeul-bound}
+\sum_{[G] \in \mathcal{C}_n^{\mathrm{co}}} 2^{d^*(G)}
+  \le \sum_{[G] \in \mathcal{C}_n^{\mathrm{co}}} 2^{d(G)}
+  \le 2 \cdot 2^{\frac{492}{1000} n^2 + 27 n}.
+\end{equation}
+In particular, both sums are $o(e_n)$ as $n \to \infty$.
+\end{proposition}
+
+\begin{proof}
+First count symmetric square-zero matrices $B \in \mathbb{F}_2^{n \times n}$. Let $I \subseteq [n]$ be a maximal subset whose rows $\{B_{i, \bullet} : i \in I\}$ are $\mathbb{F}_2$-linearly independent, with $r = |I|$, and let $U = \mathrm{span}_{\mathbb{F}_2}\{B_{i, \bullet} : i \in I\} \subseteq \mathbb{F}_2^n$. For any $i, j \in I$, $\sum_{z \in [n]} B_{i, z} B_{j, z} = (B^2)_{i, j} = 0$, so $U$ is self-orthogonal; in particular, $U \subseteq U^\perp$ gives $2 r \le n$ (and counting compatible extensions of the symmetric $I \times I$ block $B_{I, I}$ and the $I \times ([n] \setminus I)$ block $B_{I, [n] \setminus I}$ determines $B$ uniquely, because every row $B_{x, \bullet}$ with $x \notin I$ is a linear combination of $\{B_{i, \bullet} : i \in I\}$ and symmetry fixes its coefficients from $B_{I, \{x\}}$). For every $0 \le r \le n/2$,
+\[
+\frac{r(r + 1)}{2} + r(n - r) = r n - \frac{r^2}{2} + \frac{r}{2} \le \frac{3 n^2}{8} + n,
+\]
+since $\frac{3}{8} n^2 - (r n - \frac{1}{2} r^2) = \frac{1}{2}(\frac{1}{2} n - r)^2 + \frac{1}{4} n(\frac{1}{2} n - r) \ge 0$. Multiplying by at most $2^n$ choices of $I$ and by $2$ for the shifts $B \in \{A, A + I_n\}$ yields $|\mathcal{C}_n^{\mathrm{co}}| \le 2 \cdot 2^{\lfloor 3 n^2 / 8 \rfloor + 2 n}$.
+
+Second, for any $n$-vertex graph $G$, Theorem~\ref{thm:qlc-class} and Theorem~\ref{thm:small-comp}(3) at $M = 200$ give
+\[
+d(G) \le 2 d^*(G) \le 2\left(\frac{1}{18} + \frac{1}{402}\right) n^2 + \frac{200}{9}\,n
+  \le \frac{117}{1000}\,n^2 + 25 n,
+\]
+since $2(\frac{1}{18} + \frac{1}{402}) = \frac{70}{603} = 0.11608\dots < \frac{117}{1000}$ and $\frac{200}{9} < 25$. Multiplying by $2 \cdot 2^{3 n^2 / 8 + 2 n}$ and using $\frac{3}{8} + \frac{117}{1000} = \frac{492}{1000}$ yields \eqref{eq:coeul-bound}. Since $\frac{492}{1000} < \frac{1}{2}$ with quadratic gap $\frac{8}{1000} n^2$ dominating $n! \le n^n = 2^{n \log_2 n}$, dividing by $e_n \sim 2^{\binom{n - 1}{2}} / n!$ gives $o(1)$.
+\end{proof}
+
+\section{Quadratic Large Deviations for Small Anti-Gallai Components}\label{sec:ldp}
+
+\subsection{Partial matchings in \texorpdfstring{$K_{3, 3}$}{K3,3} and edge-slot decoupling}
+
+Call a Boolean matrix $f : [3] \times [3] \to \{0, 1\}$ a \emph{partial matching} if every row and every column contains at most one $1$.
+
+\begin{lemma}[$K_{3, 3}$ partial-matching count]\label{lem:k33}
+Among the $2^9 = 512$ Boolean matrices $f : [3] \times [3] \to \{0, 1\}$, exactly $34$ are partial matchings, so their density is $34/512 = 17/256$.
+\end{lemma}
+
+\begin{proof}
+Classifying partial matchings by the number $k \in \{0, 1, 2, 3\}$ of ones gives $1$ for $k = 0$, $3 \cdot 3 = 9$ for $k = 1$, $\binom{3}{2} \cdot 3 \cdot 2 = 18$ for $k = 2$, and $3! = 6$ permutation matrices for $k = 3$, totaling $1 + 9 + 18 + 6 = 34 = 2 \cdot 17$.
+\end{proof}
+
+Two vertex-disjoint triangles $T_1$ and $T_2$ belonging to distinct components $C_1 \neq C_2$ of $D_*(G)$ induce a partial matching whenever no edge of $C_1 \cup C_2$ crosses between $T_1$ and $T_2$: if $u \in T_1$ had two distinct neighbors $v_1, v_2 \in T_2$, then $\{u, v_1, v_2\}$ would share $\{v_1, v_2\}$ with $C_2$ and force $\{u, v_1\} \in C_2$, and symmetrically for $v \in T_2$. Thus the $9$ edge slots of $T_1 \times T_2$ are restricted to a $17/256 \le 2^{-31/8}$ fraction (as $17^8 < 2^{33}$, i.e.\ $\log_2(17/256) = -3.9125\dots < -3.875 = -31/8$). Similarly, if $z \notin T_1$ sends no edge into $C_1$, then at most one of the $3$ slots in $T_1 \times \{z\}$ is present ($4$ of $8$ patterns, density $1/2$).
+
+Let $\mathrm{Slot}(m) = \{(a, b) \in [m]^2 : a < b\}$ denote the $\binom{m}{2}$-element set of unordered vertex pairs, identifying simple graphs on $[m]$ with functions $\mathrm{Slot}(m) \to \{0, 1\}$. Whenever $\{B_{1, i}\}_{i \in I_1}$, $\{B_{2, j}\}_{j \in I_2}$, and $B_3$ are pairwise disjoint subsets of $\mathrm{Slot}(m)$ constrained to block densities at most $c_1$, $c_2$, and $2^{-|B_3|}$, product counting bounds the number of satisfying graphs by $c_1^{|I_1|} c_2^{|I_2|} 2^{-|B_3|} \cdot 2^{\binom{m}{2}}$.
+
+\subsection{Small-component witness extraction and proof of \texorpdfstring{Theorem~\ref{thm:gnp-ldp}}{Theorem 1.3}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gnp-ldp}]
+Fix $M \ge 3$, $m \ge 3$, and $r \ge 1$. For any graph $G$ on $[m]$ with $r_{\le M}(G) = r$, let $\mathcal{S} = \{C \in \pi_0(D_*(G)) : |C| \le M\}$ ($|\mathcal{S}| = r$) and choose a representative triangle $T_C$ of three edges in $C$ for each $C \in \mathcal{S}$; the triangles $\{T_C : C \in \mathcal{S}\}$ are pairwise edge-disjoint. Choose a maximal pairwise vertex-disjoint subfamily $T_1, \dots, T_k$ (from distinct components $C_1, \dots, C_k$), so $1 \le k \le \lfloor m/3 \rfloor$, set $U = \bigsqcup_{a = 1}^k T_a$ ($|U| = 3 k$), $R = [m] \setminus U$ ($|R| = m - 3 k$), and $E_J = \bigsqcup_{a = 1}^k C_a$ ($|E_J| \le M k \le M m / 3$). Define the clean index sets
+\begin{align*}
+I_1 &= \bigl\{(a, z) \in [k] \times R : E_J \cap (T_a \times \{z\}) = \emptyset\bigr\}, \\
+I_2 &= \bigl\{(a, b) : 1 \le a < b \le k,\, E_J \cap (T_a \times T_b) = \emptyset\bigr\}.
+\end{align*}
+Because the blocks $T_a \times \{z\}$ and $T_a \times T_b$ are pairwise disjoint, each edge of $E_J$ eliminates at most one pair, giving $|I_1| \ge k(m - 3 k) - M k$ and $|I_2| \ge \binom{k}{2} - M k$. For $\mathcal{S}' = \mathcal{S} \setminus \{C_1, \dots, C_k\}$ ($|\mathcal{S}'| = r - k$), maximality of $k$ implies every $T_C$ ($C \in \mathcal{S}'$) meets $U$ in $1$, $2$, or $3$ vertices:
+\begin{itemize}
+\item At most $\frac{1}{3}\binom{3 k}{2} \le \frac{3}{2} k^2$ triangles of $\mathcal{S}'$ lie entirely inside $U$.
+\item Every remaining triangle $T_C$ with $|T_C \cap U| \in \{1, 2\}$ contributes two edges of $(U \times R) \setminus E_J$, pairwise disjoint across $C \in \mathcal{S}'$, forcing at least $2(r - k - \frac{3}{2} k^2)$ edges in $(U \times R) \setminus E_J$, while each clean block $(a, z) \in I_1$ contributes at most $1$ edge out of $3$ slots ($1$ empty pattern and $3$ single-edge patterns out of $8$).
+\end{itemize}
+
+Combining the three-family slot bound on $(I_1, I_2, E_J)$ with the binomial upper tail on the $|I_1|$ clean cross-blocks yields the dimensionless quadratic rate bound: setting $\rho = r / m^2$ (with $\rho \le 1/18$ up to the $\frac{M}{18 m}$ linear term from \eqref{eq:anti-gallai-18}), $\tau = k / m \in (0, 1/3]$, and $\alpha = \max\bigl(0, 2(\rho - \frac{3}{2} \tau^2) / (3 \tau)\bigr)$, every fixed witness class $(k, (T_a)_{a = 1}^k, E_J)$ contains at most
+\[
+2^{\binom{m}{2} - \bigl(\tau(1 - 3\tau) + \frac{31}{16} \tau^2 + \frac{1}{2} \alpha^2\bigr) m^2 + 12 M m}
+\]
+labeled graphs $G$ (for $r \le 4 M m$ the exponent $-\frac{21}{10} r + 12 M m$ is already positive; otherwise $I_1$ contributes $(1/2)^{|I_1|} \le 2^{-\tau(1 - 3\tau) m^2 + M m}$, $I_2$ contributes $(17/256)^{|I_2|} \le 2^{-\frac{31}{16} \tau^2 m^2 + O(M m)}$, and the cross-edge tail contributes $2^{-\frac{1}{2} \alpha^2 m^2}$). We compare this rate with $\frac{21}{10} \rho$ for all $0 \le \rho \le 1/18$ and $0 < \tau \le 1/3$:
+\begin{enumerate}
+\item \emph{Regime $\rho \le \frac{3}{2} \tau^2$:} if $\tau \le 1/5$, then $\tau(1 - 3\tau) + \frac{31}{16} \tau^2 - \frac{21}{10} \cdot \frac{3}{2} \tau^2 = \tau(1 - \frac{337}{80} \tau) \ge \frac{63}{400}\tau > 0$; if $1/5 < \tau \le 1/3$, then $\tau - \frac{17}{16} \tau^2$ is strictly increasing on $[1/5, 1/3]$ with minimum $\frac{1}{5} - \frac{17}{400} = \frac{63}{400} = 0.1575 > \frac{7}{60} = \frac{21}{10} \cdot \frac{1}{18} \ge \frac{21}{10}\rho$.
+\item \emph{Regime $\rho > \frac{3}{2} \tau^2$:} clearing the denominator $9 \tau^2 > 0$ gives the exact algebraic identity
+\begin{equation}\label{eq:ldp-sos}
+\begin{aligned}
+9 \tau^2 \biggl(\tau(1 - 3\tau) + \frac{31}{16} \tau^2
+  + \frac{1}{2}\Bigl(\frac{2(\rho - \frac{3}{2}\tau^2)}{3\tau}\Bigr)^2
+  - \frac{21}{10} \rho\biggr)
+  &= 2\Bigl(\rho - \frac{249}{40} \tau^2\Bigr)^2 \\
+  &\quad + 9 \tau^3 \Bigl(1 - \frac{7339}{800} \tau\Bigr).
+\end{aligned}
+\end{equation}
+For $0 < \tau \le \frac{800}{7339}$, both terms on the right are nonnegative; for $\tau \ge \frac{1}{7}$, already $\tau - \frac{17}{16} \tau^2 \ge \frac{95}{784} > \frac{7}{60} \ge \frac{21}{10}\rho$; and on $(\frac{800}{7339}, \frac{1}{7})$, one has $\frac{249}{40} \tau^2 > 0.0738 > \frac{1}{18} \ge \rho$ and $2(\frac{249}{40} \tau^2 - \frac{1}{18})^2 > 9 \tau^3(\frac{7339}{800} \tau - 1)$ throughout.
+\end{enumerate}
+Hence $\tau(1 - 3\tau) + \frac{31}{16} \tau^2 + \frac{1}{2} \alpha^2 \ge \frac{21}{10} \rho$ everywhere, leaving at most $2^{\binom{m}{2} - \frac{21}{10} r + 12 M m}$ graphs per witness. Encoding the witness parameters by at most $4 M m$ indices in $\{0, \dots, m\}$ bounds the number of witnesses by $(m + 1)^{4 M m}$ and yields \eqref{eq:gnp-ldp}.
+\end{proof}
+
+\section{Supercritical Eulerian Partition Function, Conjecture 6.6, and the Isolated-Triangle Tail}\label{sec:partition}
+
+\subsection{Central density, pseudo-defect collapse, and \texorpdfstring{$G(m, 1/2)$}{G(m, 1/2)} exponential moment}
+
+To prove that $2^{-\binom{m}{2}} \sum_G u^{d^*(G)} v^{s(G)}$ concentrates exponentially around $u$ for all $u, v > 0$ with $\max(u, u v) \le 17/4$, we isolate a deterministic vertex core whose triangles collapse into a single giant non-split component of $D_*(G)$.
+
+\begin{definition}[Central density and pseudo-defect]\label{def:pseudo-defect}
+Let $H$ be a simple graph on a finite vertex set $W$ of cardinality $m = |W|$.
+\begin{enumerate}
+\item We call $H$ \emph{centrally dense} if for all disjoint subsets $X, Y \subseteq W$ with $|X| \ge m / 100$ and $|Y| \ge m / 100$, the cross-edge count satisfies $3\,e_H(X, Y) > |X|\,|Y|$.
+\item Set $L(H) = \{x \in W : 10\,\deg_H(x) \le m\}$, call a pair of distinct vertices $x, y \in W$ \emph{low-codegree} if $50\,|N_H(x) \cap N_H(y)| \le m$, and write $\mu_{\mathrm{lc}}(H)$ for the maximum number of pairwise disjoint low-codegree pairs in $H$. The \emph{pseudo-defect} of $H$ is $q(H) = |L(H)| + 2\,\mu_{\mathrm{lc}}(H)$.
+\end{enumerate}
+\end{definition}
+
+By Hoeffding's inequality on $|X|\,|Y| \ge m^2 / 10{,}000$ independent slots and a union bound over at most $4^m$ disjoint pairs $(X, Y)$, at most $4^m \cdot 2^{\binom{m}{2} - m^2 / 150{,}000} \le 2^{\binom{m}{2} - m^2 / 200{,}000}$ graphs on $[m]$ fail central density for large $m$. Likewise, for any $k$ disjoint pairs on $[m]$, their common neighborhoods inside the remaining $m - 2 k$ vertices occupy disjoint $2(m - 2 k)$-slot blocks and independently obey $\Pr[50\,|N_H(p_i) \cap N_H(p_i')| \le m] \le 2^{\lfloor m/25 \rfloor} (7/8)^{m - 2 k}$, while $|L(H)|$ decays at rate $2^{-\Omega(|L(H)| m)}$.
+
+\begin{lemma}[Supergraph collapse and non-splitting of centrally dense graphs]\label{lem:collapse}
+Let $m \ge 1000$ and let $H$ be a centrally dense graph on $W$ ($|W| = m$) with $4500\,q(H) \le m$.
+\begin{enumerate}
+\item Removing $L(H)$ and the $2\,\mu_{\mathrm{lc}}(H)$ vertices of a maximal low-codegree matching leaves $K \subseteq W$ with $|W \setminus K| = q(H)$ such that $\deg_H(x) > m/10$ for all $x \in K$ and $|N_H(x) \cap N_H(y)| > m/50$ for all distinct $x, y \in K$. All edges of $H$ inside $K$ belong to a single component $C_0 \in \pi_0(D_*(H))$, and $H$ contains a $4$-clique in $K$, so $C_0$ is non-split in $D(H)$.
+\item For every supergraph $G$ containing $H$ as an induced subgraph on $W$,
+\begin{equation}\label{eq:supergraph-dstar}
+d^*(G) \le 1 + \binom{|V(G) \setminus W| + q(H)}{2}.
+\end{equation}
+In particular, if $q(H) = 0$ and $|V(G) \setminus W| \le 1$, then $d^*(G) = 1$ and $s(G) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Every edge $e = \{x, y\}$ in $K$ satisfies $|N_H(x) \cap N_H(y)| > m/50 > q(H)$, hence belongs to a triangle in $K$ and a component $C \in \pi_0(D_*(H))$, and $U_x(C) = \{z \in K : \{x, z\} \in C\}$ contains $N_H(x) \cap N_H(y) \cap K$ of size exceeding $m/50 - q(H) > m/100$. If $C_1 \neq C_2$ were both incident to $x$ in $K$, central density would supply an edge between the disjoint sets $U_x(C_1)$ and $U_x(C_2)$, forming a triangle with $x$ and forcing $C_1 = C_2$. Thus each $x \in K$ has a unique component $C_x$ covering all of its $K$-edges, and for distinct $x, y \in K$ a common neighbor $z \in N_H(x) \cap N_H(y) \cap K$ and an edge inside $N_H(x) \cap K$ (of size exceeding $m/10 - q(H) > 2 m/100$) link $C_x = C_z = C_y$, collapsing all $K$-edges into a single component $C_0$. Choosing $x \in K$, $y \in N_H(x) \cap K$, and splitting $N_H(x) \cap N_H(y) \cap K$ (of size at least $2\lceil m/100 \rceil$) into two disjoint subsets of size at least $m/100$ produces an edge $z \sim_H w$ by central density, hence a $4$-clique $\{x, y, z, w\} \subseteq K$. In $D(H)$, the walk $(x, y) \to (y, z) \to (z, w) \to (w, y) \to (y, x)$ joins $(x, y)$ to $\mathrm{rev}(x, y)$, so $C_0$ is non-split.
+
+(2) Set $B = (V(G) \setminus W) \cup (W \setminus K)$ of size $|V(G) \setminus W| + q(H)$, and let $\widetilde{C}_0 \in \pi_0(D_*(G))$ be the image of $C_0$. Any triangle $\{a, b, c\}$ of $G$ in a component $C \neq \widetilde{C}_0$ has at most one vertex in $K$ (else it contains an edge of $H$ in $K$, forcing $C = \widetilde{C}_0$), hence contains an edge inside $B$. By edge-disjointness of distinct components of $D_*(G)$, there are at most $\binom{|B|}{2}$ components other than $\widetilde{C}_0$, proving \eqref{eq:supergraph-dstar}. When $q(H) = 0$ and $|V(G) \setminus W| \le 1$, $\binom{|B|}{2} = 0$ and the $4$-clique of $H$ embeds into $\widetilde{C}_0$, giving $d^*(G) = 1$ and $s(G) = 0$.
+\end{proof}
+
+Using $17/4 \le 2^{23/11}$ (as $(17/4)^{11} < 2^{23}$ and $\frac{23}{11} = 2.0909\dots < \frac{21}{10}$), stratify labeled graphs $H$ on $[m]$ into four tiers:
+\begin{itemize}
+\item \emph{Tier 0 ($H$ centrally dense, $q(H) = 0$):} $d^*(H) = 1$ and $s(H) = 0$, so $u^{d^*(H)} v^{s(H)} = u$ on a $1 - 2^{-\Omega(m)}$ fraction of all $2^{\binom{m}{2}}$ graphs.
+\item \emph{Tier 1 ($H$ centrally dense, $1 \le q(H) \le m / 4500$):} summing $(17/4)^{1 + \binom{k + 1 + q}{2}}$ against the low-degree and low-codegree matching tails over $q_1 \le q \le m/4500$ ($q_1 \ge 1$, $k \ge 0$) gives at most $2^{\binom{m}{2} + \frac{11}{10}(k + 1)^2 - q_1 m / 60}$.
+\item \emph{Tier 2a (outside Tiers 0--1, $500{,}000\,d^*(H) < m^2$):} either central density fails or $|L(H)| > m/9000$ or $\mu_{\mathrm{lc}}(H) > m/18{,}000$, occurring with probability at most $2^{-m^2 / 200{,}000}$, which dominates $(17/4)^{m^2 / 500{,}000} \le 2^{(23 / 5{,}500{,}000) m^2}$ and leaves at most $\frac{1}{2} \cdot 2^{\binom{m}{2} - m^2 / 300{,}000{,}000}$.
+\item \emph{Tier 2b ($500{,}000\,d^*(H) \ge m^2$):} fix $M = 150{,}000{,}000$. Since $r_{> M}(H) \le \frac{m^2}{2 M} = \frac{m^2}{300{,}000{,}000}$, we have $r = r_{\le M}(H) \ge \frac{m^2}{600{,}000}$. By Theorem~\ref{thm:gnp-ldp}, $(17/4)^r 2^{-\frac{21}{10} r} \le 2^{-\frac{1}{110} r} \le 2^{-m^2 / 66{,}000{,}000}$ dominates both $(17/4)^{m^2 / (2 M)} \le 2^{(23 / 3{,}300{,}000{,}000) m^2}$ and $(m + 1)^{4 M m} 2^{12 M m} \le 2^{m^2 / 500{,}000{,}000}$ for large $m$, summing over $r \le m^2$ to at most $\frac{1}{2} \cdot 2^{\binom{m}{2} - m^2 / 300{,}000{,}000}$.
+\end{itemize}
+Hence, for all sufficiently large $m$ and all $0 < \Lambda \le 17/4$,
+\begin{equation}\label{eq:tier2-total}
+\sum_{\substack{H \text{ on } [m] \\ \neg(\text{cent.\ dense } \wedge\, 4500 q(H) \le m)}}
+  \Lambda^{d^*(H)} \le 2^{\binom{m}{2} - m^2 / 300{,}000{,}000}.
+\end{equation}
+
+\subsection{Parity completion to labeled Eulerian graphs and disconnected suppression}
+
+For every $n \ge 1$, restricting a labeled Eulerian graph $G$ on $[n]$ to $[n - 1]$ yields a bijection
+\begin{equation}\label{eq:parity-bij}
+\Phi_n : \bigl\{G \text{ on } [n] : G \text{ is Eulerian}\bigr\}
+  \xrightarrow{\;\sim\;} \bigl\{H \text{ on } [n - 1]\bigr\},
+\end{equation}
+whose inverse adjoins $v_* = n - 1$ adjacent precisely to the odd-degree vertices of $H$ (even in number by handshaking, so $\deg_G(v_*)$ is even). Thus there are exactly $2^{\binom{n - 1}{2}}$ labeled Eulerian graphs on $[n]$.
+
+Applying the four-tier stratification to $H = \Phi_n(G)$ ($m = n - 1$, $|V(G) \setminus W| = 1$): on Tier 0, Lemma~\ref{lem:collapse}(2) forces $d^*(G) = 1$ and $s(G) = 0$ identically; on Tier 1, $d^*(G) \le 1 + \binom{1 + q(H)}{2}$ contributes at most $2^{\binom{n - 1}{2} - m / 60}$; and on Tier 2, Theorem~\ref{thm:small-comp}(4) gives $(17/4)^{d^*(G)} \le (17/4)^n (17/4)^{d^*(H)}$, suppressed by \eqref{eq:tier2-total}. Consequently, for all sufficiently large $n$ and all $u, v > 0$ with $\max(u, u v) \le 17/4$,
+\begin{equation}\label{eq:labeled-conc}
+\biggl|2^{-\binom{n - 1}{2}} \sum_{G \text{ on } [n] \text{ Eul.}} u^{d^*(G)} v^{s(G)} - u\biggr|
+  \le 2^{-n / 70}.
+\end{equation}
+In particular, there exists a finite constant $B \ge 6$ such that $\sum_{G \text{ on } [k] \text{ Eul.}} (17/4)^{d^*(G)} \le B\,2^{\binom{k - 1}{2}}$ for every integer $k \ge 1$.
+
+\begin{lemma}[Disconnected labeled Eulerian weighted bound]\label{lem:disc}
+There exists a constant $C_{\mathrm{disc}} > 0$ such that for all $n \ge 4$,
+\begin{equation}\label{eq:disc-bound}
+\sum_{\substack{G \text{ on } [n] \\ G \text{ Eul.},\, \neg G \text{ conn.}}}
+  \left(\frac{17}{4}\right)^{d^*(G)}
+  \le C_{\mathrm{disc}}\,n\,2^{\binom{n - 1}{2} - n}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every disconnected Eulerian graph $G$ on $[n]$ admits a subset $A \subseteq [n]$ with $1 \le a = |A| \le n/2$ and no edges between $A$ and $[n] \setminus A$, decomposing $G$ into independent Eulerian graphs $(G_1, G_2)$ with $d^*(G) = d^*(G_1) + d^*(G_2)$. Applying the uniform bound $B\,2^{\binom{k - 1}{2}}$ to both factors and using $\binom{a - 1}{2} + \binom{n - a - 1}{2} + (a(n - a) - 1) = \binom{n - 1}{2}$ gives
+\[
+\sum_{\substack{G \text{ on } [n] \\ G \text{ Eul.},\, \neg G \text{ conn.}}}
+  \left(\frac{17}{4}\right)^{d^*(G)}
+  \le B^2 \sum_{a = 1}^{\lfloor n/2 \rfloor} \binom{n}{a}
+    2^{\binom{n - 1}{2} - (a(n - a) - 1)}.
+\]
+The $a = 1$ term is $4 n \cdot 2^{-n}$, the $a = 2$ term is at most $n \cdot 2^{-n}$, and for $3 \le a \le n/2$ and $n \ge 10$ each term satisfies $\binom{n}{a} 2^{-(a(n - a) - 1)} \le 2 (n 2^{-n/2})^a \le 2 n \cdot 2^{-n}$, yielding \eqref{eq:disc-bound}.
+\end{proof}
+
+\subsection{Weighted Burnside stability and proofs of \texorpdfstring{Theorems~\ref{thm:partition-fn}--\ref{thm:companion}}{Theorems 1.4--1.6}}
+
+For any isomorphism-invariant weight $w$ on labeled simple graphs on $[n]$, orbit-stabilizer counting gives the weighted Burnside identity
+\begin{equation}\label{eq:burnside}
+n! \sum_{[G] \in \mathcal{G}_n} w(G)
+  = \sum_G w(G) + \sum_{\pi \in \mathfrak{S}_n \setminus \{\mathrm{id}\}}
+    \sum_{G : \pi \cdot G = G} w(G).
+\end{equation}
+
+\begin{proposition}[Weighted non-identity Burnside bound]\label{prop:burnside}
+There exists a constant $C_{\mathrm{Burn}} > 0$ such that for all $n \ge 4$,
+\begin{equation}\label{eq:burnside-bound}
+\sum_{\pi \in \mathfrak{S}_n \setminus \{\mathrm{id}\}}
+  \sum_{\substack{G \text{ on } [n] \text{ Eul.} \\ \pi \cdot G = G}}
+  \left(\frac{17}{4}\right)^{d^*(G)}
+  \le C_{\mathrm{Burn}}\,n^2\,2^{\binom{n - 1}{2} - n}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Group $\pi \in \mathfrak{S}_n \setminus \{\mathrm{id}\}$ by $k = |M_\pi| \in \{2, \dots, n\}$, where $M_\pi = \{x \in [n] : \pi(x) \neq x\}$; there are at most $\binom{n}{k} k! = n! / (n - k)! \le n^k$ permutations of support size $k$. Take $n$ sufficiently large and split at $k = 0.28 n$.
+
+\emph{Case 1 ($100 k > 28 n$).} The set $S_\pi \subseteq \mathrm{Slot}(n)$ of slots meeting $M_\pi$ satisfies $2 |S_\pi| = k(2 n - k - 1)$, with at most $\lfloor k/2 \rfloor$ fixed slots ($2$-cycles of $\pi$) and all remaining slots in $\pi$-orbits of size at least $2$. Thus a set $R_\pi$ of $\pi$-orbit representatives in $S_\pi$ obeys $|R_\pi| \le \lfloor k(2 n - k)/4 \rfloor$, leaving at most $2^{\binom{n - k}{2} + k(2 n - k)/4} = 2^{\binom{n}{2} - k(2 n - k)/4 + O(n)}$ $\pi$-invariant graphs. By Theorem~\ref{thm:small-comp}(3) at $M = 500$, $(17/4)^{d^*(G)} \le 2^{\frac{23}{11} d^*(G)} \le 2^{0.1183 n^2 + 60 n}$ (since $\frac{23}{11}(\frac{1}{18} + \frac{1}{1002}) = \frac{1955}{16533} = 0.11824\dots < 0.1183$ and $\frac{23}{11} \cdot \frac{500}{18} < 60$). For $x = k/n \in [0.28, 1]$, the concave function $\frac{x(2 - x)}{4}$ has minimum $\frac{0.28 \cdot 1.72}{4} = 0.1204 > 0.1183$ with slack $0.0021 n^2$, so multiplying by $n^k = 2^{O(n \log n)}$ contributes at most $2^{\binom{n - 1}{2} - 0.002 n^2}$.
+
+\emph{Case 2 ($2 \le k \le 0.28 n$).} Pick a fixed point $v_0 \in [n] \setminus M_\pi$, set $X = M_\pi \cup \{v_0\}$ ($|X| = k + 1$) and $W = [n] \setminus X$ ($m = |W| = n - k - 1 \ge 0.71 n$), and fiber over the induced graph $H = G|_W$:
+\begin{enumerate}
+\item \emph{(Eulerian $\pi$-invariant fiber size.)} Once $H$ and the $\pi$-orbit representatives on $S_\pi$ are chosen, every edge between $v_0$ and $W$ is uniquely determined by $\deg_G(w) \equiv 0 \pmod 2$ ($w \in W$), bounding the fiber over $H$ by $2^{\binom{n - 1}{2} - \binom{m}{2} - \Delta(n, k)}$ with $\Delta(n, 2) = n - 4$ and $\Delta(n, k) = k(2 n - k - 6)/4$ for $k \ge 3$.
+\item \emph{(Zero-codegree matching deletion bound.)} Writing $\nu_0(H)$ for the maximum number of pairwise vertex-disjoint edges $\{u, w\} \in E(H)$ with $N_H(u) \cap N_H(w) = \emptyset$, every $\pi$-invariant extension $G$ of $H$ satisfies
+\begin{equation}\label{eq:nu0-del}
+d^*(G) \le d^*(H) + \bigl(\lfloor k/2 \rfloor + 1\bigr)\nu_0(H) + \binom{k + 1}{2}.
+\end{equation}
+Indeed, choosing one representative per $\pi$-cycle in $M_\pi$ together with $v_0$ gives $R_0 \subseteq X$ with $|R_0| \le \lfloor k/2 \rfloor + 1$ realizing every $W$-neighborhood of $X$. Given a maximal zero-codegree matching $\{(u_i, w_i)\}_{i = 1}^{\nu_0}$ in $H$, any new component $C \in \pi_0(D_*(G))$ containing a triangle $\{y, u, w\}$ ($y \in X$, $u, w \in W$) forces $\{u, w\}$ to be a zero-codegree edge meeting some $\{u_i, w_i\}$ and injects into $R_0 \times [\nu_0]$ (two triangles sharing $(r, i)$ at $u_i$ and $w_i$ merge via $\{r, u_i, w_i\}$), while remaining new components own distinct edges of $\binom{X}{2}$.
+\item \emph{(Upper tail of $\nu_0(H)$.)} For $13 r \le 6 m + 25$ and $2 r \le m$, any fixed $r$ disjoint pairs have edges with probability $2^{-r}$, avoid common neighbors in the remaining $m - 2 r$ vertices with probability $(3/4)^{r(m - 2 r)}$ ($3/4 \le 2^{-2/5}$), and avoid mutual wedges across each $4$-slot cross-block $\{u_i, w_i\} \times \{u_j, w_j\}$ with probability $7/16 \le 2^{-7/6}$ ($3^2 - 2 = 7$ of $16$ patterns), giving
+\[
+\bigl|\{H \text{ on } [m] : \nu_0(H) \ge r\}\bigr|
+  \le (m + 1)^{2 r}\,2^{\binom{m}{2} - \frac{3}{10} r m}.
+\]
+\item \emph{(Four-way fiber sum.)} Set $x = k/n \in (0, 0.28]$ and $r_0 = \lfloor (0.46 - 1.2 x) m \rfloor + 1$ (where $0.124 \le 0.46 - 1.2 x < 6/13$). On Tier 0 ($H$ centrally dense, $q(H) = 0$), Lemma~\ref{lem:collapse}(2) bounds $(17/4)^{d^*(G)} \le (17/4)^{1 + \binom{k + 1}{2}}$; at $k = 2$ the $\binom{n}{2}$ transpositions give the leading term $O(n^2 2^{\binom{n - 1}{2} - n})$, while for $3 \le k \le 0.28 n$ one gets decay $2^{-\frac{k n}{2000} - \frac{6}{5} n}$. Tier 1 ($1 \le q(H) \le m/4500$) decays by $2^{-n/80}$ at $k = 2$ and $2^{-\frac{k n}{2000} - \frac{6}{5} n}$ for $k \ge 3$. On Tier 2 with $\nu_0(H) < r_0$, combining \eqref{eq:tier2-total} and \eqref{eq:nu0-del} gives net leading exponent
+\[
+\frac{23}{22}\,x(0.46 - 1.2 x)(1 - x) + \frac{23}{22}\,x^2 - \frac{x(2 - x)}{4}
+  < -0.01\,x < -\frac{x}{2000}
+\]
+for all $x \in (0, 0.28]$ (dividing by $x$ yields $-\frac{21}{1100} - \frac{11}{25} x + \frac{69}{55} x^2$, which is convex and strictly negative on $[0, 0.28]$, equal to $-\frac{21}{1100} \approx -0.0191$ at $x = 0$ and $\approx -0.0439$ at $x = 0.28$). Finally, on $\nu_0(H) \ge r_0$, with $\alpha = 0.46 - 1.2 x$, the exact sum-of-squares decomposition
+\[
+\frac{3}{10}\,\alpha(1 - x)^2 + \frac{x(2 - x)}{4} - \frac{128}{1000}
+  = \frac{9}{25}\,x^2\Bigl(\frac{28}{100} - x\Bigr)
+    + \frac{317}{625}\Bigl(x - \frac{85}{634}\Bigr)^2 + \frac{7}{7925} > 0
+\]
+gives $0.1183 - \frac{3}{10}\alpha(1 - x)^2 - \frac{x(2 - x)}{4} \le -0.0097$ across all $x \in [0, 0.28]$ (with exact maximum $\approx -0.0115 < -0.011$, and endpoint values $-0.0197$ at $x = 0$ and $\approx -0.0214$ at $x = 0.28$), again strictly below $-\frac{x}{2000}$.
+\end{enumerate}
+Summing over $\pi$ with $k = 2$ gives $O(n^2 2^{\binom{n - 1}{2} - n})$ and summing $n^k 2^{-\frac{k n}{2000} - \frac{6}{5} n}$ over $3 \le k \le 0.28 n$ gives $O(2^{-\frac{6}{5} n}) = o(2^{-n})$, establishing \eqref{eq:burnside-bound}.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:partition-fn}, \ref{thm:conj-6-6}, and~\ref{thm:companion}]
+For $n \ge 4$ and $u, v > 0$ with $\max(u, u v) \le 17/4$, we have $0 < u^{d^*(G)} v^{s(G)} \le \max(u, u v)^{d^*(G)} \le (17/4)^{d^*(G)}$ since $0 \le s(G) \le d^*(G)$. Applying \eqref{eq:burnside} to $w(G) = \mathbf{1}[G \text{ conn.\ Eul.}]\,u^{d^*(G)} v^{s(G)}$ with Lemma~\ref{lem:disc} and Proposition~\ref{prop:burnside} gives
+\begin{equation}\label{eq:unlabeled-labeled}
+\biggl|\frac{Z_n(u, v)}{2^{\binom{n - 1}{2}} / n!}
+  - 2^{-\binom{n - 1}{2}} \sum_{G \text{ on } [n] \text{ Eul.}} u^{d^*(G)} v^{s(G)}\biggr|
+  \le (C_{\mathrm{disc}} + C_{\mathrm{Burn}})\,n^2\,2^{-n}.
+\end{equation}
+
+For Theorem~\ref{thm:partition-fn}, setting $(u, v) = (1, 1)$ in \eqref{eq:unlabeled-labeled} yields \eqref{eq:en-asymp} (and $e_n > 0$ eventually); combining \eqref{eq:unlabeled-labeled} with \eqref{eq:labeled-conc} for general $\max(u, u v) \le 17/4$ and dividing by $u e_n / (2^{\binom{n - 1}{2}} / n!) \to u$ yields \eqref{eq:zn-asymp}.
+
+For Theorem~\ref{thm:conj-6-6} and Theorem~\ref{thm:companion}(1)--(3), \eqref{eq:q-decomp} and Proposition~\ref{prop:coeul} give $Q_{*, n} = Z_n(2, 1) + o(e_n)$ and $Q_n = Z_n(2, 2) + o(e_n)$; since $\max(2, 2) = 2 \le 17/4$ and $\max(2, 4) = 4 \le 17/4$, \eqref{eq:zn-asymp} gives $Q_{*, n} / (2 e_n) \to 1$, $Q_n / (2 e_n) \to 1$, and $S_n = Q_{*, n} / Q_n \to 1$. Moreover $s \le 2^s - 1$ for all $s \in \mathbb{N}$ implies $0 \le \mathbb{E}[s(G)] \le Z_n(1, 2)/e_n - 1 \to 0$ by \eqref{eq:zn-asymp} at $(u, v) = (1, 2)$.
+
+For Theorem~\ref{thm:companion}(4), on every connected graph $G$ the $\mathrm{Aut}(G)$-equivariant inclusion $\mathrm{QLC}_*(G) \hookrightarrow \mathrm{QLC}(G)$ satisfies $0 \le |\mathrm{QLC}_*(G)| - |\mathrm{QLC}_*(G) / \mathrm{Aut}(G)| \le |\mathrm{QLC}(G)| - |\mathrm{QLC}(G) / \mathrm{Aut}(G)|$, with equality $0$ when $|\mathrm{Aut}(G)| = 1$. Hence $0 \le Q_{*, n} - Q_{*, n}^{\mathrm{Aut}} \le Q_n - Q_n^{\mathrm{Aut}}$, which is bounded by the co-Eulerian sum plus $\sum_{[G] \in \mathcal{E}_n,\, |\mathrm{Aut}(G)| > 1} 4^{d^*(G)}$. Multiplying the latter by $n!$ bounds it by the left-hand side of \eqref{eq:burnside-bound}, so $(Q_n - Q_n^{\mathrm{Aut}}) / (2 e_n) = o(1)$ and all three limits in \eqref{eq:aut-limits} follow.
+\end{proof}
+
+\subsection{Isolated-triangle excess lower bounds}
+
+Call a $3$-subset $T \subseteq V(G)$ an \emph{anti-Gallai-isolated triangle} if $T$ induces a $3$-clique in $G$ and every $z \in V(G) \setminus T$ has at most one neighbor in $T$.
+
+\begin{lemma}[Isolated triangles form split components]\label{lem:iso-tri}
+If $T = \{a, b, c\}$ is an anti-Gallai-isolated triangle of $G$, then $C_T = \{\{a, b\}, \{b, c\}, \{c, a\}\}$ is a $3$-element connected component of $D_*(G)$ that is split in $D(G)$. If $G$ also contains a triangle edge outside $C_T$, then $d^*(G) \ge 2$ and $s(G) \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Any triangle sharing an edge $\{x, y\} \in C_T$ has its third vertex adjacent to both $x$ and $y$, hence in $T$ by isolation, so $C_T$ is closed under $D_*(G)$-adjacency and forms a component. Likewise, the oriented cycle $\{(a, b), (b, c), (c, a)\}$ is closed under $D(G)$-adjacency and omits $(b, a) = \mathrm{rev}(a, b)$, so $C_T$ is split and $s(G) \ge 1$; any triangle edge outside $C_T$ supplies a second component of $D_*(G)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tri-excess}]
+For large $n$ and a fixed $3$-subset $T = \{a, b, c\} \subseteq [n]$ with complement $R = [n] \setminus T$ ($m = n - 3$), cross-edge maps $\eta : R \to \{\emptyset, \{a\}, \{b\}, \{c\}\}$ with $|\eta^{-1}(\{a\})|, |\eta^{-1}(\{b\})|, |\eta^{-1}(\{c\})|$ all even have exact count $\frac{1}{8}(4^m + 3 \cdot 2^m + (-2)^m) \ge 2^{2 n - 9}$ by $\{+1, -1\}^3$ character expansion; discarding $\eta \equiv \emptyset$ connects $T$ to $R$. Fixing $r_* \in R$, every graph $H_0$ on $R \setminus \{r_*\}$ ($n - 4$ vertices) extends uniquely at $r_*$ to make $\deg_G(z)$ even for all $z \in R$, and a $1 - 2^{-\Omega(n)}$ fraction of the $2^{\binom{n - 4}{2}}$ choices of $H_0$ are connected and contain a triangle. Since $\binom{n - 4}{2} + (2 n - 9) = \binom{n - 1}{2} - n$, this gives $(1 - 2^{-\Omega(n)})\,2^{\binom{n - 1}{2} - n}$ labeled connected Eulerian graphs in which $T$ is anti-Gallai-isolated and $d^*(G) \ge 2$, $s(G) \ge 1$ (by Lemma~\ref{lem:iso-tri}).
+
+Two distinct anti-Gallai-isolated triangles $T_1 \neq T_2$ satisfy $|T_1 \cap T_2| \in \{0, 1\}$. Pairs with $|T_1 \cap T_2| = 1$ restrict each $z \notin T_1 \cup T_2$ to $7$ of $32$ patterns and contribute $O(n^5 (7/32)^n) 2^{\binom{n - 1}{2}} = o(\tau_n 2^{\binom{n - 1}{2}})$, while disjoint pairs restrict each $z \notin T_1 \cup T_2$ to $16$ of $64$ patterns and contribute $O(\tau_n^2) 2^{\binom{n - 1}{2}} = o(\tau_n 2^{\binom{n - 1}{2}})$ as $\tau_n \to 0$. Bonferroni subtraction therefore yields at least $(1 - \delta/2)\tau_n 2^{\binom{n - 1}{2}}$ labeled connected Eulerian graphs with $d^*(G) \ge 2$ and $s(G) \ge 1$ (for any fixed $\delta \in (0, \varepsilon/2)$ and large $n$). Evaluating the four nonnegative excess weights $w_1 = 2^{d^*} - 2\,\mathbf{1}[d^* \ge 1]$, $w_2 = 2^{d^* + s} - 2\,\mathbf{1}[d^* \ge 1]$, $w_3 = 2^{d^* + s} - 2^{d^*}$, and $w_4 = s$ (which satisfy $(w_1, w_2, w_3, w_4) \ge (2, 6, 4, 1)$ when $d^* \ge 2$ and $s \ge 1$, while triangle-free graphs contribute $O(2^{-n^2/10})$), using $n! \sum_{[G] \in \mathcal{E}_n} w_i(G) \ge \sum_{G \text{ conn.\ Eul.}} w_i(G)$, $e_n = (1 + O(n^2 2^{-n})) 2^{\binom{n - 1}{2}} / n!$, $Q_{*, n} \ge Z_n(2, 1)$, $Q_n \ge Z_n(2, 2)$, $Q_n - Q_{*, n} \ge Z_n(2, 2) - Z_n(2, 1)$, and $Q_n / (2 e_n) \to 1$ yields \eqref{eq:excess-12}--\eqref{eq:excess-34}.
+\end{proof}
+
+\section{Lift-Averaged Binary Scalar Curvature Moments at \texorpdfstring{$\beta = 0$}{beta = 0}}\label{sec:scalar}
+
+\subsection{Exact lift-toggling involution}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scalar}(1)]
+Let $G = (V, E)$ be a nonempty finite simple graph and $\alpha : \pi_0(D_*(G)) \to \mathbb{F}_2$. Choosing one common neighbor $v_{\{x, b\}}$ for each unordered pair $\{x, b\}$ with $N_G(x) \cap N_G(b) \neq \emptyset$ and setting $\lambda_v^{xb} = \mathbf{1}[v = v_{\{x, b\}}]$ shows $|I_*(G)| \ge 1$. Exchanging sums in \eqref{eq:mean-scal}, it suffices to prove that for every $y \in V$,
+\begin{equation}\label{eq:toggle-sum}
+\sum_{\lambda \in I_*(G)} \iota\bigl(\mathrm{Scal}_\lambda(G, \alpha)(y)\bigr)
+  = \begin{cases}
+    \frac{1}{2}\,|I_*(G)| & \text{if } y \in V_{\mathrm{act}}(G, \alpha), \\
+    0 & \text{if } y \notin V_{\mathrm{act}}(G, \alpha).
+  \end{cases}
+\end{equation}
+If $y \notin V_{\mathrm{act}}(G, \alpha)$, every $\{x, y\} \in E_\triangle(G)$ has $\alpha([\{x, y\}]) = 0$, so $\mathrm{Scal}_\lambda(G, \alpha)(y) = 0$ for all $\lambda \in I_*(G)$. If $y \in V_{\mathrm{act}}(G, \alpha)$, choose $e_0 = \{x_0, y\} \in E_\triangle(G)$ with $\alpha([e_0]) = 1$ and $w_0 \in N_G(x_0) \cap N_G(y)$; since $G$ is loopless, $w_0 \neq y$ and both $w_0, y \in N_G(x_0)$. Define $T : I_*(G) \to I_*(G)$ by adding $1$ to $\lambda_{w_0}^{x_0 x_0}$ and $\lambda_y^{x_0 x_0}$ and leaving all other entries unchanged. Then $T$ preserves conditions (i)--(iii) and satisfies $T^2 = \mathrm{id}$. For $x \neq x_0$ the $x$-summand of \eqref{eq:bin-scal} is unchanged, while for $x = x_0$ we have $w_0 \in N_G(x_0) \cap N_G(y)$ and $y \notin N_G(x_0) \cap N_G(y)$, so $\mathrm{Scal}_{T\lambda}(G, \alpha)(y) = \mathrm{Scal}_\lambda(G, \alpha)(y) + 1$. Using $\iota(z) + \iota(z + 1) = 1$ gives $2 \sum_{\lambda \in I_*(G)} \iota(\mathrm{Scal}_\lambda(G, \alpha)(y)) = |I_*(G)|$, proving \eqref{eq:toggle-sum} and \eqref{eq:scal-closed}.
+\end{proof}
+
+\subsection{Fixed-order and cumulative moment asymptotics}
+
+\begin{proof}[Proof of Theorem~\ref{thm:scalar}(2)]
+Put $F_k(G) = \sum_{\alpha : \pi_0(D_*(G)) \to \mathbb{F}_2} \overline{\mathrm{Scal}}(G, \alpha)^k$ for $k \ge 0$. At $k = 0$, $F_0(G) = 2^{d^*(G)}$ and $M_{n, 0} = Z_n(2, 1) \sim 2 e_n$ by Theorem~\ref{thm:partition-fn}. For $k \ge 1$, \eqref{eq:scal-closed} implies $0 \le \overline{\mathrm{Scal}}(G, \alpha) \le 1/2$ and $0 \le F_k(G) \le 2^{d^*(G)}$. Whenever $G$ has order $n \ge 4$, $d^*(G) = 1$, and every vertex of $G$ lies in a triangle, the two maps $\alpha \equiv 0$ and $\alpha \equiv 1$ have $V_{\mathrm{act}}(G, 0) = \emptyset$ and $V_{\mathrm{act}}(G, 1) = V(G)$, yielding
+\[
+F_k(G) = 0^k + \left(\frac{1}{2}\right)^k = \left(\frac{1}{2}\right)^k.
+\]
+For $G = \Phi_n^{-1}(H)$ on $[n]$, if $H$ on $[n - 1]$ lies in Tier 0 (so $d^*(G) = 1$ and every $y \in [n - 1]$ lies in a triangle of $H$) and $v_* = n - 1$ also lies in a triangle of $G$ (which fails for only a $2^{-\Omega(n)}$ fraction of labeled Eulerian graphs), then $F_k(G) = (1/2)^k$ holds; on the complementary atypical set, $0 \le F_k(G) \le 2^{d^*(G)} \le (17/4)^{d^*(G)}$ is suppressed by the Tier 1--2 bounds of Section 5.2, so $2^{-\binom{n - 1}{2}} \sum_{G \text{ Eul.}} F_k(G) = (1/2)^k + 2^{-\Omega(n)}$. Applying \eqref{eq:burnside} with Lemma~\ref{lem:disc} and Proposition~\ref{prop:burnside} yields $\lim_{n \to \infty} M_{n, k} / (2 e_n) = (1/2)^{k + 1}$ for every $k \ge 1$.
+
+At $k = 1$ and $k = 2$, dividing by $M_{n, 0} / (2 e_n) \to 1$ gives $\mu_n = M_{n, 1} / M_{n, 0} \to 1/4$ and $M_{n, 2} / M_{n, 0} \to 1/8$, whence $\sigma_n \to \sqrt{1/8 - (1/4)^2} = 1/4$. Finally, since $M_{n, 0} \sim a_n = 2 \cdot 2^{\binom{n - 1}{2}} / n!$ and $a_{n - 1} / a_n = n / 2^{n - 2} \to 0$, there exists $N_0 \ge 4$ with $0 < M_{j - 1, 0} \le \frac{1}{2} M_{j, 0}$ for all $j > N_0$, implying $\sum_{j = 4}^{n - 1} M_{j, 0} \le C_0 + 3 M_{n - 1, 0} = o(M_{n, 0})$. Thus $(\sum_{j = 4}^{n - 1} M_{j, 0}) / (\sum_{j = 4}^n M_{j, 0}) \to 0$, and since $0 \le M_{j, k} \le M_{j, 0}$, for $k \in \{1, 2\}$ and $L_k = (1/2)^{k + 1}$,
+\[
+\left|\frac{\sum_{j = 4}^n M_{j, k}}{\sum_{j = 4}^n M_{j, 0}} - L_k\right|
+  \le \left|\frac{M_{n, k}}{M_{n, 0}} - L_k\right|
+    + (1 + L_k)\,\frac{\sum_{j = 4}^{n - 1} M_{j, 0}}{\sum_{j = 4}^n M_{j, 0}} \to 0,
+\]
+giving $\mu_{\le n} \to 1/4$, $(\sum_{j = 4}^n M_{j, 2}) / (\sum_{j = 4}^n M_{j, 0}) \to 1/8$, and $\sigma_{\le n} \to \sqrt{1/8 - (1/4)^2} = 1/4$.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+All definitions, auxiliary lemmas, and main theorems of this paper are formalized and machine-checked in Lean 4 against Mathlib in \texttt{Arxiv261139915.lean} (importing solely the three Mathlib modules \path{Mathlib.Analysis.SpecialFunctions.Pow.Real}, \path{Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected}, and \path{Mathlib.Combinatorics.SimpleGraph.Finite}), with zero unproved assumptions and relying exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. {\raggedright Key definitions in namespace \texttt{Arxiv261139915} include the differential calculus and metric structures (\leandecl{Arrow}, \leandecl{TwoPath}, \leandecl{ThreePath}, \leandecl{Omega1}, \leandecl{Tensor2}, \leandecl{Tensor3}, \leandecl{extDeriv0}, \leandecl{thetaForm}, \leandecl{WedgeEq}, \leandecl{extDeriv1Rep}, \leandecl{star1}, \leandecl{dagger2}, \leandecl{euclideanMetric}, \leandecl{sigma12}, \leandecl{nablaTensor2}, \leandecl{QLC} at \texttt{\#L172}, and \leandecl{QLC.IsStarPreserving} at \texttt{\#L185}), the enumerative and derived-graph invariants (\leandecl{graphIsoSetoid}, \leandecl{IsEulerian}, \leandecl{IsCoEulerian}, \leandecl{connEulerianCount}, \leandecl{starQLCTotal} at \texttt{\#L207}, \leandecl{totalQLCTotal} at \texttt{\#L213}, \leandecl{starQLCFraction}, \leandecl{TriEdge}, \leandecl{TriArrow}, \leandecl{antiGallai} at \texttt{\#L244}, \leandecl{derivedCover} at \texttt{\#L263}, \leandecl{revTriArrow}, \leandecl{projTriArrow}, \leandecl{dStar}, \leandecl{dTot}, \leandecl{IsSplitComponent}, \leandecl{splitCount}, \leandecl{braidingCount}, \leandecl{eulerianPartitionFn} at \texttt{\#L302}, \leandecl{compSize}, \leandecl{smallCompCount}, \leandecl{largeCompCount}, \leandecl{tripartiteSixTriangles} at \texttt{\#L1693}, \leandecl{meanSplitCount}, \leandecl{isolatedTriRate}), the isomorphism pushforward and orbit totals (\leandecl{qlcMapIso} at \texttt{\#L1380}, verified via \leandecl{qlcMapIso\_sigma\_lmul} at \texttt{\#L1259}, \leandecl{qlcMapIso\_sigma\_rmul} at \texttt{\#L1266}, \leandecl{qlcMapIso\_leibniz\_left} at \texttt{\#L1273}, \leandecl{qlcMapIso\_leibniz\_right} at \texttt{\#L1280}, \leandecl{qlcMapIso\_torsion\_free} at \texttt{\#L1301}, and \leandecl{qlcMapIso\_metric\_compat} at \texttt{\#L1321}, together with \leandecl{qlcAutSetoid}, \leandecl{starQLCAutSetoid}, \leandecl{starQLCAutTotal}, \leandecl{totalQLCAutTotal}, \leandecl{starQLCAutFraction}), and the binary scalar curvature definitions (\leandecl{zmod2ToReal}, \leandecl{IsStarLiftCoeff}, \leandecl{binaryScalar}, \leandecl{meanBinaryScalar} at \texttt{\#L6326}, \leandecl{IsCurvActive}, \leandecl{eulerianScalarMomentSum}, \leandecl{eulerianScalarMean}, \leandecl{eulerianScalarStdDev}, \leandecl{cumulEulerianScalarMean}, \leandecl{cumulEulerianScalarStdDev}). Table~\ref{tab:lean-map} lists all sixteen exported main theorems and their line numbers in \texttt{Arxiv261139915.lean}.\par}
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between main results and exported theorems in \texttt{Arxiv261139915.lean}.}\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+Paper result & Lean 4 theorem in \texttt{Arxiv261139915} & Line \\
+\midrule
+Theorem~\ref{thm:qlc-class}, \eqref{eq:double-cover} ($d = d^* + s$, $s \le d^*$) & \leandecl{dTot\_eq\_dStar\_add\_splitCount} & \texttt{\#L401} \\
+Theorem~\ref{thm:qlc-class}, \eqref{eq:qlc-counts} (QLC and $*$-QLC counts) & \leandecl{qlc\_card\_classification} & \texttt{\#L1102} \\
+Theorem~\ref{thm:small-comp}(1) ($18 r_{\le M} \le m(m + M)$) & \leandecl{antiGallai\_small\_comp\_le} & \texttt{\#L1552} \\
+Theorem~\ref{thm:small-comp}(2) (sharpness on $K_3$ and $H_9$) & \leandecl{antiGallai\_small\_comp\_sharp} & \texttt{\#L1721} \\
+Theorem~\ref{thm:small-comp}(3) (quadratic bound on $d^*$) & \leandecl{dStar\_quadratic\_le} & \texttt{\#L1842} \\
+Theorem~\ref{thm:small-comp}(4) (vertex-deletion bound on $d^*$) & \leandecl{dStar\_le\_induce\_compl\_singleton\_add} & \texttt{\#L1856} \\
+Theorem~\ref{thm:gnp-ldp} ($G(m, 1/2)$ tail of $r_{\le M}$) & \leandecl{gnp\_smallComp\_large\_dev} & \texttt{\#L2962} \\
+Theorem~\ref{thm:partition-fn} ($e_n$ and $Z_n(u, v) \sim u e_n$) & \leandecl{eulerian\_partition\_fn\_asymptotic} & \texttt{\#L5438} \\
+Theorem~\ref{thm:conj-6-6} (Conjecture 6.6: $Q_{*, n} \sim 2 e_n$) & \leandecl{star\_qlc\_asymptotic} & \texttt{\#L5508} \\
+Theorem~\ref{thm:companion}(1) (total count $Q_n \sim 2 e_n$) & \leandecl{total\_qlc\_asymptotic} & \texttt{\#L5518} \\
+Theorem~\ref{thm:companion}(2) (fraction $S_n \to 1$) & \leandecl{star\_qlc\_fraction\_tendsto\_one} & \texttt{\#L5527} \\
+Theorem~\ref{thm:companion}(3) (mean split $\mathbb{E}[s] \to 0$) & \leandecl{mean\_split\_tendsto\_zero} & \texttt{\#L5534} \\
+Theorem~\ref{thm:companion}(4) ($\mathrm{Aut}(G)$-orbit limits) & \leandecl{aut\_quotient\_qlc\_asymptotics} & \texttt{\#L5551} \\
+Theorem~\ref{thm:tri-excess} ($(1, 3, 2, 1)\tau_n$ lower bounds) & \leandecl{isolated\_tri\_excess\_lower\_bounds} & \texttt{\#L6048} \\
+Theorem~\ref{thm:scalar}(1) ($\overline{\mathrm{Scal}} = |V_{\mathrm{act}}| / (2 |V|)$) & \leandecl{meanBinaryScalar\_eq} & \texttt{\#L6379} \\
+Theorem~\ref{thm:scalar}(2) (fixed and cumulative $1/4$ limits) & \leandecl{binary\_scalar\_curvature\_limits} & \texttt{\#L6470} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two natural questions remain beyond the results proved here: extending the supercritical partition-function convergence $Z_n(u, v) / (u e_n) \to 1$ of Theorem~\ref{thm:partition-fn} from $\max(u, u v) \le 17/4$ to all fixed real fugacities $u, v > 0$, and establishing matching asymptotic upper bounds for the isolated-triangle excesses $(1, 3, 2, 1)\binom{n}{3} 2^{-n}$ of Theorem~\ref{thm:tri-excess}.
+
+\begin{thebibliography}{9}
+
+\bibitem{BM20}
+E.~J. Beggs and S.~Majid, \emph{Quantum Riemannian Geometry}, Grundlehren der
+  mathematischen Wissenschaften, vol.~355, Springer, Cham, 2020.
+  \url{https://doi.org/10.1007/978-3-030-30294-8}
+
+\bibitem{Le96}
+V.~B. Le, \emph{Gallai graphs and anti-Gallai graphs}, Discrete Math.
+  \textbf{159} (1996), no.~1--3, 179--189.
+  \url{https://doi.org/10.1016/0012-365X(95)00109-A}
+
+\bibitem{Maj13}
+S.~Majid, \emph{Noncommutative Riemannian geometry on graphs}, J. Geom. Phys.
+  \textbf{69} (2013), 74--93.
+  \url{https://doi.org/10.1016/j.geomphys.2013.02.004}
+
+\bibitem{Maj23}
+S.~Majid, \emph{Quantum geometry of Boolean algebras and de Morgan duality},
+  J. Noncommut. Geom. \textbf{17} (2023), no.~1, 37--79.
+  \url{https://doi.org/10.4171/JNCG/460}
+
+\bibitem{Maj26}
+S.~Majid, \emph{Quantum Riemannian geometries on graphs over $\mathbb{F}_2$},
+  preprint (2026), arXiv:2611.39915v1.
+  \url{https://arxiv.org/abs/2611.39915}
+
+\bibitem{MP20}
+S.~Majid and A.~Pacho{\l}, \emph{Digital finite quantum Riemannian geometries},
+  J. Phys. A \textbf{53} (2020), no.~11, 115202.
+  \url{https://doi.org/10.1088/1751-8121/ab1cf2}
+
+\bibitem{Rob69}
+R.~W. Robinson, \emph{Enumeration of Euler graphs}, in \emph{Proof Techniques
+  in Graph Theory} (F.~Harary, ed.), Academic Press, New York, 1969,
+  pp.~147--153.
+
+\end{thebibliography}
+
+\end{document}
